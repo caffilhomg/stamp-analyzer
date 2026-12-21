@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STAMP Analyzer - STPA & CAST</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --primary: #6366f1;
+  --primary-dark: #4f46e5;
+  --primary-light: #818cf8;
+  --secondary: #ec4899;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --dark: #1e293b;
+  --gray: #64748b;
+  --light: #f1f5f9;
+  --border: #e2e8f0;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+  color: var(--dark);
+  line-height: 1.6;
+}
+
+.app-container { max-width: 1500px; margin: 0 auto; padding: 20px; }
+
+.app-header {
+  background: white;
+  border-radius: 16px;
+  padding: 30px 40px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.logo-section { display: flex; align-items: center; gap: 15px; }
+
+.logo-icon {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: white;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+}
+
+.logo-text h1 { font-size: 1.75em; color: var(--dark); font-weight: 800; }
+.logo-text p { color: var(--gray); font-size: 0.9em; margin-top: 2px; }
+
+.header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.tabs-container {
+  background: white;
+  border-radius: 16px;
+  padding: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  display: flex;
+  gap: 8px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 16px 24px;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  font-size: 1em;
+  font-weight: 600;
+  color: var(--gray);
+  cursor: pointer;
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+}
+
+.tab-btn:hover { background: var(--light); color: var(--dark); }
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.tab-btn .badge {
+  background: rgba(255,255,255,0.25);
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.8em;
+}
+
+.tab-btn:not(.active) .badge { background: var(--light); color: var(--gray); }
+
+.content-area {
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+.tab-panel { display: none; animation: fadeIn 0.4s ease; }
+.tab-panel.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header {
+  padding: 30px 40px;
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-header h2 {
+  font-size: 1.5em;
+  color: var(--dark);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.panel-header p { color: var(--gray); font-size: 0.95em; }
+
+.progress-bar {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 20px;
+  gap: 8px;
+}
+
+.progress-step {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  transition: background 0.3s;
+}
+
+.progress-step.completed { background: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+.progress-step.current { background: var(--warning); }
+
+.panel-content { padding: 30px 40px; }
+
+.step-section {
+  margin-bottom: 40px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid var(--border);
+}
+
+.step-section:last-child { border-bottom: none; }
+
+.step-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.step-number {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 1.1em;
+  flex-shrink: 0;
+}
+
+.step-title { flex: 1; }
+.step-title h3 { font-size: 1.25em; color: var(--dark); margin-bottom: 4px; }
+.step-title p { color: var(--gray); font-size: 0.9em; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+.form-group { margin-bottom: 15px; }
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: var(--dark);
+  font-size: 0.9em;
+}
+
+.form-group label .required { color: var(--danger); }
+
+.form-control {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95em;
+  font-family: inherit;
+  transition: all 0.2s;
+  background: white;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+textarea.form-control { resize: vertical; min-height: 80px; }
+
+.form-actions { display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.9em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: inherit;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(99, 102, 241, 0.4); }
+
+.btn-success {
+  background: linear-gradient(135deg, var(--success), #059669);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.btn-success:hover { transform: translateY(-2px); }
+
+.btn-warning {
+  background: linear-gradient(135deg, var(--warning), #d97706);
+  color: white;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+}
+
+.btn-warning:hover { transform: translateY(-2px); }
+
+.btn-danger { background: var(--danger); color: white; padding: 6px 12px; font-size: 0.85em; }
+.btn-danger:hover { background: #dc2626; }
+
+.btn-info { background: linear-gradient(135deg, var(--info), #2563eb); color: white; }
+
+.btn-outline { background: transparent; border: 2px solid var(--border); color: var(--dark); }
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+.items-list { margin-top: 20px; display: flex; flex-direction: column; gap: 10px; }
+
+.item-card {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  transition: all 0.2s;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.item-card:hover { border-color: var(--primary-light); box-shadow: 0 4px 12px rgba(99, 102, 241, 0.1); }
+
+.item-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.item-title { font-weight: 600; color: var(--dark); font-size: 1em; flex: 1; }
+.item-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.tag-primary { background: #eef2ff; color: var(--primary); }
+.tag-success { background: #d1fae5; color: #065f46; }
+.tag-warning { background: #fef3c7; color: #92400e; }
+.tag-danger { background: #fee2e2; color: #991b1b; }
+.tag-info { background: #dbeafe; color: #1e40af; }
+.tag-purple { background: #ede9fe; color: #5b21b6; }
+
+.item-description { color: var(--gray); font-size: 0.9em; margin-top: 6px; white-space: pre-wrap; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--gray);
+  background: var(--light);
+  border-radius: 10px;
+  border: 2px dashed var(--border);
+}
+
+.empty-state-icon { font-size: 3em; margin-bottom: 10px; opacity: 0.5; }
+.empty-state h4 { color: var(--dark); margin-bottom: 5px; }
+
+.uca-type-selector { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 15px; }
+
+.uca-type-option {
+  padding: 12px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.uca-type-option:hover { border-color: var(--primary-light); }
+
+.uca-type-option.selected { border-color: var(--primary); background: #eef2ff; color: var(--primary); }
+.uca-type-option .type-num { display: block; font-size: 1.5em; margin-bottom: 4px; }
+
+.severity-selector { display: flex; gap: 8px; }
+
+.severity-option {
+  flex: 1;
+  padding: 10px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.2s;
+  font-weight: 600;
+  font-size: 0.85em;
+}
+
+.severity-option.selected { color: white; border-color: transparent; }
+.severity-option[data-value="1"].selected { background: #10b981; }
+.severity-option[data-value="2"].selected { background: #84cc16; }
+.severity-option[data-value="3"].selected { background: #f59e0b; }
+.severity-option[data-value="4"].selected { background: #f97316; }
+.severity-option[data-value="5"].selected { background: #ef4444; }
+
+.info-banner {
+  background: linear-gradient(135deg, #eff6ff, #dbeafe);
+  border-left: 4px solid var(--info);
+  padding: 16px 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 12px;
+  align-items: start;
+}
+
+.info-banner-icon { font-size: 1.5em; flex-shrink: 0; }
+.info-banner-content strong { color: var(--dark); display: block; margin-bottom: 4px; }
+.info-banner-content p { color: var(--gray); font-size: 0.9em; }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 30px; }
+
+.stat-card {
+  background: white;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+}
+
+.stat-value {
+  font-size: 2em;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.stat-label { color: var(--gray); font-size: 0.85em; margin-top: 4px; font-weight: 600; }
+
+.export-bar {
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  padding: 25px 40px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.export-bar-info { color: var(--gray); font-size: 0.9em; }
+.export-bar-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
+
+.modal {
+  background: white;
+  border-radius: 16px;
+  max-width: 750px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+}
+
+.modal-header {
+  padding: 20px 25px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 { font-size: 1.2em; }
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5em;
+  cursor: pointer;
+  color: var(--gray);
+  padding: 0;
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  transition: all 0.2s;
+}
+
+.modal-close:hover { background: var(--light); color: var(--dark); }
+.modal-body { padding: 25px; }
+
+.modal-footer {
+  padding: 15px 25px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.example-card {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border: 2px solid var(--warning);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 15px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.example-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.3); }
+.example-card h4 { color: #92400e; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.example-card p { color: #78350f; font-size: 0.9em; margin-bottom: 10px; }
+.example-card .tags { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--dark);
+  color: white;
+  padding: 14px 20px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 2000;
+  animation: slideInRight 0.3s ease;
+  max-width: 400px;
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+.toast.info { background: var(--info); }
+
+.control-diagram {
+  background: linear-gradient(135deg, #f8fafc, #eef2ff);
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 25px;
+  margin-top: 20px;
+}
+
+.diagram-title { font-weight: 700; color: var(--dark); margin-bottom: 15px; text-align: center; font-size: 1.05em; }
+.diagram-svg { width: 100%; max-width: 700px; margin: 0 auto; display: block; }
+
+@media (max-width: 768px) {
+  .app-container { padding: 10px; }
+  .app-header { padding: 20px; }
+  .logo-text h1 { font-size: 1.3em; }
+  .panel-header, .panel-content, .export-bar { padding: 20px; }
+  .form-row { grid-template-columns: 1fr; }
+  .uca-type-selector { grid-template-columns: repeat(2, 1fr); }
+  .tab-btn { padding: 12px 16px; font-size: 0.9em; }
+  .tab-btn span:not(.badge) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="app-header">
+    <div class="logo-section">
+      <div class="logo-icon">🛡️</div>
+      <div class="logo-text">
+        <h1>STAMP Analyzer</h1>
+        <p>Ferramenta para Análise STPA e CAST baseada no modelo STAMP</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-warning" onclick="showExamplesModal()">📚 Carregar Exemplo</button>
+      <button class="btn btn-outline" onclick="showHelp()">❓ Ajuda</button>
+      <button class="btn btn-outline" onclick="resetAll()">🗑️ Limpar Tudo</button>
+    </div>
+  </div>
+
+  <div class="tabs-container">
+    <button class="tab-btn active" data-tab="stpa" onclick="switchTab('stpa', this)">
+      📋 <span>STPA (Prevenção)</span>
+      <span class="badge" id="stpa-count">0</span>
+    </button>
+    <button class="tab-btn" data-tab="cast" onclick="switchTab('cast', this)">
+      🔍 <span>CAST (Investigação)</span>
+      <span class="badge" id="cast-count">0</span>
+    </button>
+    <button class="tab-btn" data-tab="dashboard" onclick="switchTab('dashboard', this)">
+      📊 <span>Dashboard</span>
+    </button>
+  </div>
+
+  <div class="content-area">
+
+    <div id="stpa-panel" class="tab-panel active">
+      <div class="panel-header">
+        <h2>📋 STPA - Systems-Theoretic Process Analysis</h2>
+        <p>Análise proativa de perigos durante a fase de design para prevenir acidentes</p>
+        <div class="progress-bar">
+          <div class="progress-step" data-step="1"></div>
+          <div class="progress-step" data-step="2"></div>
+          <div class="progress-step" data-step="3"></div>
+          <div class="progress-step" data-step="4"></div>
+          <div class="progress-step" data-step="5"></div>
+          <div class="progress-step" data-step="6"></div>
+        </div>
+      </div>
+
+      <div class="panel-content">
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">1</div>
+            <div class="step-title">
+              <h3>Definição do Sistema</h3>
+              <p>Descreva o sistema, seus objetivos e limites da análise</p>
+            </div>
+          </div>
+          <div class="info-banner">
+            <div class="info-banner-icon">💡</div>
+            <div class="info-banner-content">
+              <strong>Por que isso importa?</strong>
+              <p>Uma definição clara do sistema estabelece o escopo da análise e garante que todos os perigos relevantes sejam considerados.</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Nome do Sistema <span class="required">*</span></label>
+            <input type="text" id="stpa-system-name" class="form-control" placeholder="Ex: Sistema de Freagem Automática de Emergência">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Objetivo Principal do Sistema</label>
+              <textarea id="stpa-system-goal" class="form-control" placeholder="Descreva o objetivo principal em termos de segurança"></textarea>
+            </div>
+            <div class="form-group">
+              <label>Limites do Sistema (Boundary)</label>
+              <textarea id="stpa-system-boundary" class="form-control" placeholder="O que está dentro e fora do escopo da análise"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveSystemInfo()">💾 Salvar Informações do Sistema</button>
+          </div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">2</div>
+            <div class="step-title">
+              <h3>Perigos do Sistema (Hazards)</h3>
+              <p>Identifique os estados ou condições do sistema que podem levar a acidentes</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Descrição do Perigo <span class="required">*</span></label>
+            <input type="text" id="stpa-hazard-desc" class="form-control" placeholder="Ex: Colisão com obstáculo em alta velocidade">
+          </div>
+          <div class="form-group">
+            <label>Severidade <span class="required">*</span></label>
+            <div class="severity-selector" id="stpa-hazard-severity">
+              <div class="severity-option" data-value="1" onclick="selectSeverity(this)">1<br><small>Desprezível</small></div>
+              <div class="severity-option" data-value="2" onclick="selectSeverity(this)">2<br><small>Menor</small></div>
+              <div class="severity-option" data-value="3" onclick="selectSeverity(this)">3<br><small>Moderada</small></div>
+              <div class="severity-option" data-value="4" onclick="selectSeverity(this)">4<br><small>Crítica</small></div>
+              <div class="severity-option" data-value="5" onclick="selectSeverity(this)">5<br><small>Catastrófica</small></div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addHazard()">➕ Adicionar Perigo</button>
+          </div>
+          <div class="items-list" id="stpa-hazards-list"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">3</div>
+            <div class="step-title">
+              <h3>Modelo de Controle</h3>
+              <p>Identifique os controladores, processos controlados e suas ações de controle</p>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom: 15px; color: var(--dark);">🎯 Controladores</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nome do Controlador <span class="required">*</span></label>
+              <input type="text" id="stpa-controller-name" class="form-control" placeholder="Ex: Sistema de Detecção, Motorista">
+            </div>
+            <div class="form-group">
+              <label>Tipo</label>
+              <select id="stpa-controller-type" class="form-control">
+                <option value="humano">Humano</option>
+                <option value="software">Software/Automático</option>
+                <option value="hardware">Hardware</option>
+                <option value="organizacional">Organizacional</option>
+                <option value="regulador">Regulador</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Responsabilidades</label>
+            <textarea id="stpa-controller-resp" class="form-control" placeholder="Quais são as responsabilidades deste controlador?"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addController()">➕ Adicionar Controlador</button>
+          </div>
+          <div class="items-list" id="stpa-controllers-list"></div>
+
+          <h4 style="margin: 30px 0 15px 0; color: var(--dark);">⚙️ Ações de Controle</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Controlador <span class="required">*</span></label>
+              <select id="stpa-action-controller" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Processo Controlado <span class="required">*</span></label>
+              <input type="text" id="stpa-action-controlled" class="form-control" placeholder="Ex: Sistema de frenagem">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Ação de Controle <span class="required">*</span></label>
+            <input type="text" id="stpa-action-desc" class="form-control" placeholder="Ex: Aplicar freios, Alertar operador">
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addControlAction()">➕ Adicionar Ação de Controle</button>
+          </div>
+          <div class="items-list" id="stpa-actions-list"></div>
+
+          <div class="control-diagram" id="stpa-diagram">
+            <div class="diagram-title">📊 Diagrama do Modelo de Controle</div>
+            <svg class="diagram-svg" viewBox="0 0 700 400" id="control-diagram-svg">
+              <text x="350" y="200" text-anchor="middle" fill="#64748b" font-size="14">Adicione controladores e ações para visualizar o diagrama</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">4</div>
+            <div class="step-title">
+              <h3>Ações de Controle Inseguras (UCAs)</h3>
+              <p>Identifique como cada ação de controle pode se tornar insegura em diferentes contextos</p>
+            </div>
+          </div>
+          <div class="info-banner">
+            <div class="info-banner-icon">⚠️</div>
+            <div class="info-banner-content">
+              <strong>Os 4 tipos de UCAs:</strong>
+              <p>Uma ação de controle pode causar perigo se: (1) não for fornecida quando necessária, (2) for fornecida incorretamente, (3) no momento errado, ou (4) por tempo inadequado.</p>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Ação de Controle <span class="required">*</span></label>
+            <select id="stpa-uca-action" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label>Tipo de UCA <span class="required">*</span></label>
+            <div class="uca-type-selector" id="stpa-uca-type-selector">
+              <div class="uca-type-option" data-value="1" onclick="selectUCAType(this)">
+                <span class="type-num">①</span>
+                Não fornecer ação necessária
+              </div>
+              <div class="uca-type-option" data-value="2" onclick="selectUCAType(this)">
+                <span class="type-num">②</span>
+                Fornecer ação incorreta
+              </div>
+              <div class="uca-type-option" data-value="3" onclick="selectUCAType(this)">
+                <span class="type-num">③</span>
+                Momento errado
+              </div>
+              <div class="uca-type-option" data-value="4" onclick="selectUCAType(this)">
+                <span class="type-num">④</span>
+                Tempo inadequado
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Contexto/Condição Operacional</label>
+              <input type="text" id="stpa-uca-context" class="form-control" placeholder="Ex: Durante chuva forte, à noite">
+            </div>
+            <div class="form-group">
+              <label>Perigo Associado <span class="required">*</span></label>
+              <select id="stpa-uca-hazard" class="form-control"></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Descrição do Cenário <span class="required">*</span></label>
+            <textarea id="stpa-uca-desc" class="form-control" placeholder="Descreva como essa UCA pode levar ao perigo"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addUCA()">➕ Adicionar UCA</button>
+          </div>
+          <div class="items-list" id="stpa-ucas-list"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">5</div>
+            <div class="step-title">
+              <h3>Fatores Causais</h3>
+              <p>Identifique por que as UCAs podem ocorrer (cenários causais)</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>UCA Relacionada <span class="required">*</span></label>
+              <select id="stpa-cf-uca" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Categoria <span class="required">*</span></label>
+              <select id="stpa-cf-category" class="form-control">
+                <option value="inadequado">Modelo/Algoritmo Inadequado</option>
+                <option value="processo">Processo Inadequado</option>
+                <option value="comunicacao">Comunicação Deficiente</option>
+                <option value="coordenacao">Coordenação Inadequada</option>
+                <option value="dinamico">Mudanças Dinâmicas</option>
+                <option value="fator_humano">Fator Humano</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Descrição do Fator Causal <span class="required">*</span></label>
+            <textarea id="stpa-cf-desc" class="form-control" placeholder="Descreva o fator causal que pode levar à UCA"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addCausalFactor()">➕ Adicionar Fator Causal</button>
+          </div>
+          <div class="items-list" id="stpa-cf-list"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">6</div>
+            <div class="step-title">
+              <h3>Requisitos de Segurança</h3>
+              <p>Defina os requisitos para mitigar os fatores causais identificados</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Fator Causal Relacionado <span class="required">*</span></label>
+              <select id="stpa-req-cf" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de Requisito</label>
+              <select id="stpa-req-type" class="form-control">
+                <option value="design">Requisito de Design</option>
+                <option value="operacional">Requisito Operacional</option>
+                <option value="treinamento">Requisito de Treinamento</option>
+                <option value="procedimento">Requisito de Procedimento</option>
+                <option value="monitoramento">Requisito de Monitoramento</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Requisito de Segurança <span class="required">*</span></label>
+            <textarea id="stpa-req-desc" class="form-control" placeholder="Descreva o requisito para mitigar o fator causal"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRequirement()">➕ Adicionar Requisito</button>
+          </div>
+          <div class="items-list" id="stpa-req-list"></div>
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <div class="export-bar-info">💾 Os dados são salvos automaticamente no navegador</div>
+        <div class="export-bar-actions">
+          <button class="btn btn-outline" onclick="saveSTPA()">💾 Salvar</button>
+          <button class="btn btn-info" onclick="exportSTPA('json')">📥 Exportar JSON</button>
+          <button class="btn btn-success" onclick="exportSTPA('html')">📄 Exportar Relatório HTML</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="cast-panel" class="tab-panel">
+      <div class="panel-header">
+        <h2>🔍 CAST - Causal Analysis based on STAMP</h2>
+        <p>Análise reativa para investigação de acidentes e identificação de falhas sistêmicas</p>
+        <div class="progress-bar">
+          <div class="progress-step" data-step="1"></div>
+          <div class="progress-step" data-step="2"></div>
+          <div class="progress-step" data-step="3"></div>
+          <div class="progress-step" data-step="4"></div>
+          <div class="progress-step" data-step="5"></div>
+        </div>
+      </div>
+
+      <div class="panel-content">
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">1</div>
+            <div class="step-title">
+              <h3>Descrição do Acidente</h3>
+              <p>Documente os detalhes do acidente investigado</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Título do Acidente <span class="required">*</span></label>
+              <input type="text" id="cast-accident-title" class="form-control" placeholder="Ex: Colisão do Voo XYZ">
+            </div>
+            <div class="form-group">
+              <label>Data do Acidente</label>
+              <input type="date" id="cast-accident-date" class="form-control">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Local</label>
+              <input type="text" id="cast-accident-location" class="form-control" placeholder="Ex: Aeroporto XYZ">
+            </div>
+            <div class="form-group">
+              <label>Consequências</label>
+              <input type="text" id="cast-accident-consequences" class="form-control" placeholder="Ex: 3 feridos, danos materiais">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Descrição Detalhada <span class="required">*</span></label>
+            <textarea id="cast-accident-desc" class="form-control" placeholder="Descreva o que aconteceu" style="min-height: 120px;"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Perigos Materializados</label>
+            <textarea id="cast-accident-hazards" class="form-control" placeholder="Quais perigos do sistema se materializaram?"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="saveAccidentInfo()">💾 Salvar Informações do Acidente</button>
+          </div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">2</div>
+            <div class="step-title">
+              <h3>Responsabilidades de Segurança</h3>
+              <p>Identifique os atores e suas responsabilidades de segurança no sistema</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Autor/Ator <span class="required">*</span></label>
+              <input type="text" id="cast-resp-actor" class="form-control" placeholder="Ex: Empresa operadora, Regulador">
+            </div>
+            <div class="form-group">
+              <label>Nível</label>
+              <select id="cast-resp-level" class="form-control">
+                <option value="operacional">Operacional</option>
+                <option value="gerencial">Gerencial</option>
+                <option value="regulador">Regulador</option>
+                <option value="executivo">Executivo</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Responsabilidade de Segurança <span class="required">*</span></label>
+            <textarea id="cast-resp-desc" class="form-control" placeholder="Qual era a responsabilidade de segurança deste ator?"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addResponsibility()">➕ Adicionar Responsabilidade</button>
+          </div>
+          <div class="items-list" id="cast-resp-list"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">3</div>
+            <div class="step-title">
+              <h3>Modelo de Controle do Acidente</h3>
+              <p>Mapeie os controladores envolvidos e suas ações (ou falhas) durante o acidente</p>
+            </div>
+          </div>
+
+          <h4 style="margin-bottom: 15px; color: var(--dark);">🎯 Controladores Envolvidos</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Nome do Controlador <span class="required">*</span></label>
+              <input type="text" id="cast-controller-name" class="form-control" placeholder="Ex: Sistema automatizado, Operador">
+            </div>
+            <div class="form-group">
+              <label>Tipo</label>
+              <select id="cast-controller-type" class="form-control">
+                <option value="humano">Humano</option>
+                <option value="software">Software/Automático</option>
+                <option value="hardware">Hardware</option>
+                <option value="organizacional">Organizacional</option>
+                <option value="regulador">Regulador</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Responsabilidades de Segurança</label>
+            <textarea id="cast-controller-resp" class="form-control" placeholder="Quais eram as responsabilidades de segurança?"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addCASTController()">➕ Adicionar Controlador</button>
+          </div>
+          <div class="items-list" id="cast-controllers-list"></div>
+
+          <h4 style="margin: 30px 0 15px 0; color: var(--dark);">⚙️ Ações de Controle no Acidente</h4>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Controlador <span class="required">*</span></label>
+              <select id="cast-action-controller" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Tipo de Falha <span class="required">*</span></label>
+              <select id="cast-action-type" class="form-control">
+                <option value="1">Não forneceu ação necessária</option>
+                <option value="2">Forneceu ação incorreta</option>
+                <option value="3">Forneceu no momento errado</option>
+                <option value="4">Forneceu por tempo inadequado</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Ação de Controle (ou falta dela) <span class="required">*</span></label>
+            <input type="text" id="cast-action-desc" class="form-control" placeholder="Ex: Não aplicou freio de emergência">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Contribuiu para o acidente?</label>
+              <select id="cast-action-contrib" class="form-control">
+                <option value="sim">Sim - Contribuição direta</option>
+                <option value="parcial">Parcialmente</option>
+                <option value="nao">Não contribuiu</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Evidência</label>
+              <input type="text" id="cast-action-evidence" class="form-control" placeholder="Ex: Dados do gravador, testemunhos">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addCASTAction()">➕ Adicionar Ação</button>
+          </div>
+          <div class="items-list" id="cast-actions-list"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">4</div>
+            <div class="step-title">
+              <h3>Análise de Adequação dos Controles</h3>
+              <p>Analise por que os controles falharam em prevenir o acidente</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Controlador <span class="required">*</span></label>
+              <select id="cast-analysis-controller" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label>Aspecto Analisado <span class="required">*</span></label>
+              <select id="cast-analysis-aspect" class="form-control">
+                <option value="informacao">Informação/Feedback Inadequado</option>
+                <option value="modelo">Modelo Mental/Algoritmo Inadequado</option>
+                <option value="incentivos">Incentivos Conflitantes</option>
+                <option value="carga">Carga de Trabalho/Sobrecarga</option>
+                <option value="coordenacao">Coordenação Inadequada</option>
+                <option value="mudanca">Mudanças não Gerenciadas</option>
+                <option value="cultura">Cultura de Segurança</option>
+                <option value="regulacao">Falha Regulatória</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Descrição da Falha <span class="required">*</span></label>
+            <textarea id="cast-analysis-desc" class="form-control" placeholder="Descreva como este aspecto contribuiu para o acidente"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addAnalysis()">➕ Adicionar Análise</button>
+          </div>
+          <div class="items-list" id="cast-analysis-list"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-number">5</div>
+            <div class="step-title">
+              <h3>Recomendações</h3>
+              <p>Defina ações para prevenir a recorrência de acidentes similares</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Área de Melhoria <span class="required">*</span></label>
+              <input type="text" id="cast-rec-area" class="form-control" placeholder="Ex: Treinamento, Projeto do Sistema">
+            </div>
+            <div class="form-group">
+              <label>Prioridade <span class="required">*</span></label>
+              <select id="cast-rec-priority" class="form-control">
+                <option value="alta">🔴 Alta - Imediata</option>
+                <option value="media">🟡 Média - Curto prazo</option>
+                <option value="baixa">🟢 Baixa - Longo prazo</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Recomendação <span class="required">*</span></label>
+            <textarea id="cast-rec-desc" class="form-control" placeholder="Descreva a recomendação"></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="addRecommendation()">➕ Adicionar Recomendação</button>
+          </div>
+          <div class="items-list" id="cast-rec-list"></div>
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <div class="export-bar-info">💾 Os dados são salvos automaticamente no navegador</div>
+        <div class="export-bar-actions">
+          <button class="btn btn-outline" onclick="saveCAST()">💾 Salvar</button>
+          <button class="btn btn-info" onclick="exportCAST('json')">📥 Exportar JSON</button>
+          <button class="btn btn-success" onclick="exportCAST('html')">📄 Exportar Relatório HTML</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="dashboard-panel" class="tab-panel">
+      <div class="panel-header">
+        <h2>📊 Dashboard da Análise</h2>
+        <p>Visão geral das análises STPA e CAST realizadas</p>
+      </div>
+      <div class="panel-content">
+        <div class="stats-grid" id="dashboard-stats"></div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-title">
+              <h3>📋 Resumo STPA</h3>
+              <p>Visão geral da análise de prevenção</p>
+            </div>
+          </div>
+          <div id="stpa-summary"></div>
+        </div>
+
+        <div class="step-section">
+          <div class="step-header">
+            <div class="step-title">
+              <h3>🔍 Resumo CAST</h3>
+              <p>Visão geral da análise de investigação</p>
+            </div>
+          </div>
+          <div id="cast-summary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Help Modal -->
+<div class="modal-overlay" id="help-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>❓ Ajuda - STAMP Analyzer</h3>
+      <button class="modal-close" onclick="closeModal('help-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <h4 style="margin-bottom: 10px; color: var(--primary);">O que é STAMP?</h4>
+      <p style="margin-bottom: 15px;">STAMP (Systems-Theoretic Accident Model and Processes) é um modelo teórico que trata a segurança como um problema de controle em sistemas sociotécnicos complexos.</p>
+
+      <h4 style="margin-bottom: 10px; color: var(--primary);">📋 STPA (Prevenção)</h4>
+      <p style="margin-bottom: 15px;">Usado <strong>durante o design</strong> de um sistema para identificar proativamente perigos e definir requisitos de segurança.</p>
+
+      <h4 style="margin-bottom: 10px; color: var(--primary);">🔍 CAST (Investigação)</h4>
+      <p style="margin-bottom: 15px;">Usado <strong>após um acidente</strong> para investigar as causas sistêmicas e gerar recomendações.</p>
+
+      <h4 style="margin-bottom: 10px; color: var(--primary);">📚 Banco de Exemplos</h4>
+      <p>Clique em <strong>"Carregar Exemplo"</strong> no topo para ver casos práticos já preenchidos.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="closeModal('help-modal')">Entendi</button>
+    </div>
+  </div>
+</div>
+
+<!-- Examples Modal -->
+<div class="modal-overlay" id="examples-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>📚 Banco de Dados de Exemplos</h3>
+      <button class="modal-close" onclick="closeModal('examples-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="info-banner">
+        <div class="info-banner-icon">💡</div>
+        <div class="info-banner-content">
+          <strong>Escolha um exemplo para carregar</strong>
+          <p>Os exemplos substituirão os dados atuais do tipo selecionado.</p>
+        </div>
+      </div>
+
+      <h4 style="margin: 20px 0 15px 0; color: var(--primary);">📋 Exemplos STPA (Prevenção)</h4>
+
+      <div class="example-card" onclick="loadExample('stpa_aeb')">
+        <h4>🚗 STPA #1 - Sistema AEB de Veículo Autônomo</h4>
+        <p>Análise do Sistema de Freagem Automática de Emergência. Inclui 5 perigos, 6 controladores, 10 ações de controle, 12 UCAs, 10 fatores causais e 8 requisitos.</p>
+        <div class="tags">
+          <span class="tag tag-primary">Automotivo</span>
+          <span class="tag tag-warning">Alta Complexidade</span>
+          <span class="tag tag-info">Software + Humano</span>
+        </div>
+      </div>
+
+      <div class="example-card" onclick="loadExample('stpa_hospital')">
+        <h4>🏥 STPA #2 - Sistema de Infusão Hospitalar</h4>
+        <p>Análise de bomba de infusão inteligente em UTI. Inclui 4 perigos, 5 controladores, 8 ações, 9 UCAs, 8 fatores causais e 7 requisitos.</p>
+        <div class="tags">
+          <span class="tag tag-success">Saúde</span>
+          <span class="tag tag-danger">Risco Crítico</span>
+          <span class="tag tag-purple">Fator Humano</span>
+        </div>
+      </div>
+
+      <div class="example-card" onclick="loadExample('stpa_drone')">
+        <h4>🚁 STPA #3 - Sistema de Entrega por Drones</h4>
+        <p>Análise de sistema de logística aérea não-tripulada. Inclui 5 perigos, 6 controladores, 9 ações, 11 UCAs, 9 fatores causais e 8 requisitos.</p>
+        <div class="tags">
+          <span class="tag tag-info">Aeronáutico</span>
+          <span class="tag tag-warning">Emergente</span>
+          <span class="tag tag-primary">Regulatório</span>
+        </div>
+      </div>
+
+      <h4 style="margin: 25px 0 15px 0; color: var(--secondary);">🔍 Exemplos CAST (Investigação)</h4>
+
+      <div class="example-card" onclick="loadExample('cast_atropelamento')">
+        <h4>🚶 CAST #1 - Atropelamento em Cruzamento Urbano</h4>
+        <p>Investigação de acidente com veículo semi-autônomo que atropelou pedestre. Inclui 5 responsabilidades, 6 controladores, 8 ações, 7 análises e 8 recomendações.</p>
+        <div class="tags">
+          <span class="tag tag-danger">Acidente Real</span>
+          <span class="tag tag-primary">Automotivo</span>
+          <span class="tag tag-warning">Múltiplas Causas</span>
+        </div>
+      </div>
+
+      <div class="example-card" onclick="loadExample('cast_medicamento')">
+        <h4>💉 CAST #2 - Erro de Medicação em UTI</h4>
+        <p>Investigação de overdose medicamentosa por falha na bomba de infusão. Inclui 5 responsabilidades, 5 controladores, 7 ações, 6 análises e 7 recomendações.</p>
+        <div class="tags">
+          <span class="tag tag-success">Saúde</span>
+          <span class="tag tag-danger">Óbito</span>
+          <span class="tag tag-purple">Cultura Organizacional</span>
+        </div>
+      </div>
+
+      <div class="example-card" onclick="loadExample('cast_drone')">
+        <h4>📦 CAST #3 - Queda de Drone em Área Residencial</h4>
+        <p>Investigação de drone de entrega que caiu em área residencial. Inclui 4 responsabilidades, 5 controladores, 7 ações, 6 análises e 7 recomendações.</p>
+        <div class="tags">
+          <span class="tag tag-info">Aeronáutico</span>
+          <span class="tag tag-warning">Dano Material</span>
+          <span class="tag tag-primary">Tecnologia Emergente</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('examples-modal')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+let stpaData = {
+  system: { name: '', goal: '', boundary: '' },
+  hazards: [],
+  controllers: [],
+  actions: [],
+  ucas: [],
+  causalFactors: [],
+  requirements: []
+};
+
+let castData = {
+  accident: { title: '', date: '', location: '', consequences: '', description: '', hazards: '' },
+  responsibilities: [],
+  controllers: [],
+  actions: [],
+  analysis: [],
+  recommendations: []
+};
+
+let selectedSeverity = null;
+let selectedUCAType = null;
+
+// Contador global para IDs únicos
+let globalIdCounter = 1;
+function genId() {
+  return 'id_' + (globalIdCounter++) + '_' + Date.now();
+}
+
+// ============ EXAMPLES DATABASE ============
+const EXAMPLES_DB = {
+
+  stpa_aeb: {
+    type: 'stpa',
+    data: {
+      system: {
+        name: 'Sistema de Freagem Automática de Emergência (AEB) - Veículo Nível 2',
+        goal: 'Prevenir ou mitigar colisões traseiras e com pedestres através da detecção automática de obstáculos e aplicação de frenagem de emergência quando o motorista não responder adequadamente.',
+        boundary: 'DENTRO: Sistema de sensores (LiDAR, radar, câmeras), unidade de processamento, atuadores de freio, interface com motorista, motorista como supervisor. FORA: Infraestrutura viária, outros veículos (exceto como alvos), condições climáticas extremas.'
+      },
+      hazards: [
+        { desc: 'Veículo colide com pedestre em cruzamento', severity: 5 },
+        { desc: 'Veículo colide traseiramente com veículo parado ou em baixa velocidade', severity: 5 },
+        { desc: 'Frenagem brusca indevida causa colisão traseira por veículo de trás', severity: 4 },
+        { desc: 'Sistema desativa silenciosamente sem alerta ao motorista', severity: 4 },
+        { desc: 'Falso positivo causa frenagem em alta velocidade em rodovia', severity: 4 }
+      ],
+      controllers: [
+        { name: 'Motorista', type: 'humano', resp: 'Supervisionar o sistema AEB, manter atenção à via, assumir controle quando necessário, responder a alertas do sistema.' },
+        { name: 'Sistema de Detecção (Sensores)', type: 'software', resp: 'Detectar veículos, pedestres, ciclistas e outros obstáculos no caminho do veículo com precisão e em tempo real.' },
+        { name: 'Unidade de Decisão AEB', type: 'software', resp: 'Processar dados dos sensores, calcular risco de colisão (TTC), decidir quando e como aplicar frenagem.' },
+        { name: 'Sistema de Atuação (Freios)', type: 'hardware', resp: 'Executar comandos de frenagem da unidade de decisão com a força e timing adequados.' },
+        { name: 'Interface HMI (Alertas)', type: 'software', resp: 'Alertar o motorista sobre riscos iminentes através de sinais visuais, sonoros e táteis.' },
+        { name: 'Fabricante (OEM)', type: 'organizacional', resp: 'Projetar, testar, validar e homologar o sistema AEB conforme normas de segurança; fornecer treinamento.' }
+      ],
+      actions: [
+        { controller: 'Motorista', desc: 'Manter atenção à via e supervisão do sistema', controlled: 'Operação do veículo' },
+        { controller: 'Motorista', desc: 'Assumir controle manual quando alertado', controlled: 'Operação do veículo' },
+        { controller: 'Sistema de Detecção (Sensores)', desc: 'Detectar e classificar obstáculos no trajeto', controlled: 'Unidade de Decisão AEB' },
+        { controller: 'Unidade de Decisão AEB', desc: 'Calcular TTC e avaliar risco de colisão', controlled: 'Sistema de Atuação' },
+        { controller: 'Unidade de Decisão AEB', desc: 'Comandar frenagem de emergência', controlled: 'Sistema de Atuação' },
+        { controller: 'Sistema de Atuação (Freios)', desc: 'Aplicar força de frenagem solicitada', controlled: 'Dinâmica do veículo' },
+        { controller: 'Interface HMI', desc: 'Alertar motorista sobre colisão iminente', controlled: 'Motorista' },
+        { controller: 'Interface HMI', desc: 'Indicar status do sistema AEB (ativo/inativo)', controlled: 'Motorista' },
+        { controller: 'Fabricante (OEM)', desc: 'Validar algoritmos em cenários diversos', controlled: 'Sistema AEB' },
+        { controller: 'Fabricante (OEM)', desc: 'Fornecer manual e treinamento ao usuário', controlled: 'Motorista' }
+      ],
+      ucas: [
+        { actionIdx: 2, type: 1, hazardIdx: 0, context: 'Chuva forte, noite, pedestre com roupa escura', desc: 'Sensores não detectam pedestre devido a condições ambientais adversas, sistema não aciona frenagem.' },
+        { actionIdx: 2, type: 2, hazardIdx: 2, context: 'Sombra de árvore confundida com obstáculo', desc: 'Sensor classifica erroneamente sombra como obstáculo, acionando detecção falsa.' },
+        { actionIdx: 4, type: 1, hazardIdx: 1, context: 'Veículo à frente parado abruptamente', desc: 'Unidade de decisão não comanda frenagem devido a TTC calculado incorretamente.' },
+        { actionIdx: 4, type: 3, hazardIdx: 1, context: 'Situação de parada súbita do veículo à frente', desc: 'Frenagem comandada tarde demais, após ponto em que a colisão já é inevitável.' },
+        { actionIdx: 4, type: 2, hazardIdx: 4, context: 'Rodovia em alta velocidade, placa de trânsito ao lado', desc: 'Unidade de decisão comanda frenagem forte baseada em detecção falsa de obstáculo.' },
+        { actionIdx: 6, type: 1, hazardIdx: 0, context: 'Alerta visual e sonoro falham simultaneamente', desc: 'HMI não emite alerta ao motorista, que não tem chance de assumir controle manualmente.' },
+        { actionIdx: 6, type: 3, hazardIdx: 0, context: 'Alerta emitido muito tarde', desc: 'Alerta emitido quando já não há tempo hábil para o motorista reagir e assumir controle.' },
+        { actionIdx: 0, type: 1, hazardIdx: 0, context: 'Viagem longa, monótona, em rodovia', desc: 'Motorista desvia atenção (usa celular, fica distraído) e não supervisiona o sistema AEB.' },
+        { actionIdx: 1, type: 3, hazardIdx: 0, context: 'Tempo de reação excedido', desc: 'Motorista reage tarde demais ao alerta, não consegue assumir controle a tempo.' },
+        { actionIdx: 7, type: 2, hazardIdx: 3, context: 'Falha de sensor após manutenção', desc: 'HMI indica que AEB está ativo quando na verdade está desativado por falha não detectada.' },
+        { actionIdx: 8, type: 4, hazardIdx: 4, context: 'Testes limitados a condições ideais', desc: 'Fabricante valida algoritmo apenas em condições ideais, não testando cenários adversos.' },
+        { actionIdx: 9, type: 4, hazardIdx: 0, context: 'Manual técnico demais para usuário leigo', desc: 'Treinamento inadequado não comunica claramente as limitações do sistema AEB ao motorista.' }
+      ],
+      causalFactors: [
+        { ucaIdx: 0, category: 'inadequado', desc: 'Algoritmo de detecção de pedestres não treinado adequadamente para condições de baixa luminosidade e chuva. Dataset de treinamento não representativo.' },
+        { ucaIdx: 1, category: 'inadequado', desc: 'Algoritmo de classificação não distingue adequadamente entre sombras e obstáculos reais. Limiares muito sensíveis.' },
+        { ucaIdx: 2, category: 'processo', desc: 'Processo de cálculo do TTC não considera adequadamente a desaceleração máxima do veículo ou a distância de reação do motorista.' },
+        { ucaIdx: 3, category: 'dinamico', desc: 'Mudanças dinâmicas no cenário ocorrem mais rápido que o tempo de processamento do sistema.' },
+        { ucaIdx: 4, category: 'inadequado', desc: 'Algoritmo de detecção não filtra adequadamente objetos estáticos fora da trajetória do veículo.' },
+        { ucaIdx: 5, category: 'coordenacao', desc: 'Falta de redundância nos canais de alerta (apenas um canal visual e um sonoro, sem canal tátil de backup).' },
+        { ucaIdx: 7, category: 'fator_humano', desc: 'Motorista desenvolve confiança excessiva no sistema (automation complacency) após longos períodos sem incidentes.' },
+        { ucaIdx: 8, category: 'fator_humano', desc: 'Tempo de reação humano médio (1,5s) não foi considerado adequadamente no dimensionamento do tempo de alerta.' },
+        { ucaIdx: 9, category: 'processo', desc: 'Processo de autodiagnóstico do sistema não detecta falhas graduais de sensores (degradação).' },
+        { ucaIdx: 10, category: 'processo', desc: 'Processo de validação do fabricante não inclui cenários do mundo real suficientemente diversos (edge cases).' }
+      ],
+      requirements: [
+        { cfIdx: 0, type: 'design', desc: 'O sistema de detecção deve operar com taxa de detecção de pedestres ≥ 98% em condições de chuva e baixa luminosidade.' },
+        { cfIdx: 1, type: 'design', desc: 'O algoritmo deve implementar filtro multi-sensor (fusão LiDAR+radar+câmera) para reduzir falsos positivos em pelo menos 90%.' },
+        { cfIdx: 2, type: 'design', desc: 'O cálculo do TTC deve considerar a desaceleração máxima do veículo, distância de parada e tempo de reação do motorista (margem de 20%).' },
+        { cfIdx: 3, type: 'operacional', desc: 'O sistema deve ter capacidade de processamento com latência máxima de 100ms para cenários de parada súbita.' },
+        { cfIdx: 4, type: 'design', desc: 'O algoritmo deve implementar filtro de trajetória que descarte objetos fora do corredor de deslocamento do veículo.' },
+        { cfIdx: 5, type: 'design', desc: 'O sistema de alerta deve ter no mínimo 3 canais independentes (visual, sonoro, tátil) para redundância.' },
+        { cfIdx: 6, type: 'treinamento', desc: 'O treinamento do motorista deve incluir módulo específico sobre limitações do AEB e situações em que o sistema pode falhar.' },
+        { cfIdx: 7, type: 'design', desc: 'O tempo de alerta deve ser calculado considerando tempo de reação humano de 2,5s (percentil 95) + margem de segurança.' }
+      ]
+    }
+  },
+
+  stpa_hospital: {
+    type: 'stpa',
+    data: {
+      system: {
+        name: 'Sistema de Infusão Inteligente de Medicamentos em UTI',
+        goal: 'Administrar medicamentos intravenosos com precisão de dose e taxa de infusão, prevenindo erros de medicação através de bibliotecas de drogas, alertas clínicos e integração com prontuário eletrônico.',
+        boundary: 'DENTRO: Bomba de infusão, biblioteca de medicamentos, sistema de prontuário eletrônico (PEP), equipe de enfermagem, farmacêuticos, médicos prescritores. FORA: Processo de prescrição inicial, fornecimento físico do medicamento pela farmácia central.'
+      },
+      hazards: [
+        { desc: 'Administração de overdose de medicamento de alto risco (ex: insulina, heparina, potássio)', severity: 5 },
+        { desc: 'Administração de medicamento errado ao paciente', severity: 5 },
+        { desc: 'Interrupção não planejada de infusão crítica (ex: vasopressor)', severity: 5 },
+        { desc: 'Interação medicamentosa perigosa não detectada', severity: 4 }
+      ],
+      controllers: [
+        { name: 'Enfermeiro(a)', type: 'humano', resp: 'Programar a bomba de infusão, verificar prescrição, monitorar paciente, responder a alertas, documentar administração.' },
+        { name: 'Bomba de Infusão Inteligente', type: 'software', resp: 'Administrar medicamento na dose e taxa programadas, validar contra biblioteca de drogas, emitir alertas.' },
+        { name: 'Médico(a) Prescritor(a)', type: 'humano', resp: 'Prescrever medicamento com dose, via, taxa e duração corretas; considerar interações e alergias.' },
+        { name: 'Sistema de Prontuário Eletrônico (PEP)', type: 'software', resp: 'Registrar prescrições, alertar sobre interações e alergias, integrar dados clínicos do paciente.' },
+        { name: 'Farmacêutico(a) Clínico(a)', type: 'humano', resp: 'Validar prescrições, preparar medicamentos, atualizar biblioteca de drogas da bomba.' }
+      ],
+      actions: [
+        { controller: 'Enfermeiro(a)', desc: 'Programar bomba com dose e taxa corretas', controlled: 'Bomba de Infusão' },
+        { controller: 'Enfermeiro(a)', desc: 'Verificar prescrição antes de programar', controlled: 'Processo de administração' },
+        { controller: 'Enfermeiro(a)', desc: 'Monitorar paciente durante infusão', controlled: 'Segurança do paciente' },
+        { controller: 'Bomba de Infusão Inteligente', desc: 'Administrar medicamento na taxa programada', controlled: 'Paciente' },
+        { controller: 'Bomba de Infusão Inteligente', desc: 'Validar dose contra biblioteca de drogas', controlled: 'Enfermeiro(a)' },
+        { controller: 'Bomba de Infusão Inteligente', desc: 'Emitir alerta de dose fora do limite', controlled: 'Enfermeiro(a)' },
+        { controller: 'Médico(a) Prescritor(a)', desc: 'Prescrever medicamento com parâmetros corretos', controlled: 'Sistema PEP' },
+        { controller: 'Sistema de Prontuário Eletrônico (PEP)', desc: 'Alertar sobre interações medicamentosas', controlled: 'Médico(a) / Enfermeiro(a)' }
+      ],
+      ucas: [
+        { actionIdx: 0, type: 2, hazardIdx: 0, context: 'Plantão noturno, múltiplas bombas, fadiga', desc: 'Enfermeiro programa dose 10x maior devido a erro de digitação (ex: 100mg ao invés de 10mg).' },
+        { actionIdx: 0, type: 1, hazardIdx: 2, context: 'Troca de plantão, comunicação deficiente', desc: 'Enfermeiro não programa reinício da infusão após troca de bolsa, causando interrupção.' },
+        { actionIdx: 4, type: 2, hazardIdx: 0, context: 'Biblioteca desatualizada', desc: 'Biblioteca de drogas contém limite superior incorreto (muito alto), não detecta overdose real.' },
+        { actionIdx: 4, type: 1, hazardIdx: 0, context: 'Medicamento novo não cadastrado', desc: 'Medicamento recém-introduzido não está na biblioteca, validação é pulada.' },
+        { actionIdx: 5, type: 1, hazardIdx: 0, context: 'Alerta "soft" pode ser ignorado', desc: 'Sistema emite alerta "soft" (sobreponível) ao invés de "hard" (bloqueante) para erro crítico.' },
+        { actionIdx: 1, type: 1, hazardIdx: 1, context: 'Emergência, pressão de tempo', desc: 'Enfermeiro pula verificação independente ("double check") devido a pressão de tempo.' },
+        { actionIdx: 6, type: 2, hazardIdx: 0, context: 'Confusão entre unidades (mg vs mcg)', desc: 'Médico prescreve dose em unidade errada devido a confusão entre mg e mcg.' },
+        { actionIdx: 7, type: 1, hazardIdx: 3, context: 'Interação rara não cadastrada', desc: 'PEP não alerta sobre interação medicamentosa rara mas perigosa não presente na base de dados.' },
+        { actionIdx: 3, type: 4, hazardIdx: 0, context: 'Falha mecânica da bomba', desc: 'Bomba administra taxa maior que a programada devido a falha no mecanismo de precisão.' }
+      ],
+      causalFactors: [
+        { ucaIdx: 0, category: 'fator_humano', desc: 'Interface da bomba confusa, com teclas pequenas e sem confirmação clara de dose. Fadiga do enfermeiro em plantão noturno.' },
+        { ucaIdx: 1, category: 'comunicacao', desc: 'Comunicação inadequada entre turnos não transmite estado de infusões críticas em andamento.' },
+        { ucaIdx: 2, category: 'processo', desc: 'Processo de atualização da biblioteca de drogas não tem revisão farmacêutica formal e periódica.' },
+        { ucaIdx: 3, category: 'processo', desc: 'Processo de inclusão de novos medicamentos na biblioteca não é acionado automaticamente.' },
+        { ucaIdx: 4, category: 'inadequado', desc: 'Configuração de alertas permite que erros críticos sejam classificados como "soft" por decisão administrativa.' },
+        { ucaIdx: 5, category: 'incentivos', desc: 'Cultura organizacional prioriza velocidade sobre segurança; enfermeiros são pressionados por produtividade.' },
+        { ucaIdx: 6, category: 'comunicacao', desc: 'Prescrição eletrônica não padroniza unidades; não há conversão automática ou validação de faixa terapêutica.' },
+        { ucaIdx: 7, category: 'inadequado', desc: 'Base de dados de interações do PEP não é atualizada regularmente com novas evidências científicas.' }
+      ],
+      requirements: [
+        { cfIdx: 0, type: 'design', desc: 'Interface da bomba deve implementar "dose ranging" com confirmação em duas etapas e exibição clara da dose.' },
+        { cfIdx: 1, type: 'procedimento', desc: 'Protocolo de passagem de plantão deve incluir checklist obrigatório de infusões críticas com dupla verificação.' },
+        { cfIdx: 2, type: 'procedimento', desc: 'Revisão farmacêutica trimestral obrigatória da biblioteca de drogas com validação de limites.' },
+        { cfIdx: 3, type: 'procedimento', desc: 'Fluxo automático de inclusão de novos medicamentos na biblioteca acionado pela farmácia.' },
+        { cfIdx: 4, type: 'design', desc: 'Alertas de overdose de medicamentos de alto risco (lista ISMP) devem ser obrigatoriamente "hard" (bloqueantes).' },
+        { cfIdx: 5, type: 'treinamento', desc: 'Programa de cultura de segurança com treinamento anual sobre verificação independente.' },
+        { cfIdx: 6, type: 'design', desc: 'PEP deve padronizar unidades (preferencialmente mcg para medicamentos de alta potência) e validar faixa terapêutica.' }
+      ]
+    }
+  },
+
+  stpa_drone: {
+    type: 'stpa',
+    data: {
+      system: {
+        name: 'Sistema de Entrega por Drones em Área Urbana',
+        goal: 'Realizar entregas de pacotes pequenos (até 2,5kg) em área urbana utilizando drones não-tripulados, garantindo segurança de pessoas em solo, outras aeronaves e propriedade.',
+        boundary: 'DENTRO: Drone, sistema de controle em solo (GCS), sistema de gerenciamento de tráfego UTM, operador remoto, empresa operadora, ANAC. FORA: Espaço aéreo não controlado, condições meteorológicas extremas.'
+      },
+      hazards: [
+        { desc: 'Drone colide com pessoa em solo causando lesão grave', severity: 5 },
+        { desc: 'Drone colide com aeronave tripulada', severity: 5 },
+        { desc: 'Drone cai em área residencial densa', severity: 5 },
+        { desc: 'Drone perde controle e voa para área restrita (aeroporto)', severity: 5 },
+        { desc: 'Drone perde link de comunicação e comportamento imprevisível', severity: 4 }
+      ],
+      controllers: [
+        { name: 'Operador Remoto', type: 'humano', resp: 'Monitorar voo, intervir em emergências, tomar decisões de abortar missão, manter comunicação com UTM.' },
+        { name: 'Sistema de Navegação Autônoma', type: 'software', resp: 'Planejar e executar rota, detectar e evitar obstáculos (DAA), gerenciar bateria, executar procedimentos de emergência.' },
+        { name: 'Sistema de Comunicação (Datalink)', type: 'hardware', resp: 'Manter link C2 (comando e controle) entre drone e GCS, transmitir telemetria e receber comandos.' },
+        { name: 'Sistema UTM (Gerenciamento de Tráfego)', type: 'software', resp: 'Coordenar tráfego de drones, autorizar rotas, emitir alertas de conflito com outras aeronaves.' },
+        { name: 'Empresa Operadora', type: 'organizacional', resp: 'Treinar operadores, manter frota, definir procedimentos operacionais, garantir conformidade regulatória.' },
+        { name: 'ANAC (Regulador)', type: 'regulador', resp: 'Certificar operações, definir regras de espaço aéreo, fiscalizar operadores, investigar incidentes.' }
+      ],
+      actions: [
+        { controller: 'Operador Remoto', desc: 'Monitorar telemetria e status do drone', controlled: 'Segurança do voo' },
+        { controller: 'Operador Remoto', desc: 'Intervir manualmente em emergência', controlled: 'Drone' },
+        { controller: 'Sistema de Navegação Autônoma', desc: 'Executar rota planejada', controlled: 'Drone' },
+        { controller: 'Sistema de Navegação Autônoma', desc: 'Detectar e evitar obstáculos (DAA)', controlled: 'Trajetória do drone' },
+        { controller: 'Sistema de Navegação Autônoma', desc: 'Executar procedimento de pouso de emergência', controlled: 'Drone' },
+        { controller: 'Sistema de Comunicação (Datalink)', desc: 'Manter link C2 estável', controlled: 'Operador Remoto / Drone' },
+        { controller: 'Sistema UTM', desc: 'Autorizar rota e coordenar tráfego', controlled: 'Operador Remoto' },
+        { controller: 'Sistema UTM', desc: 'Emitir alertas de conflito com outras aeronaves', controlled: 'Operador Remoto / Sistema de Navegação' },
+        { controller: 'Empresa Operadora', desc: 'Treinar operadores em cenários de emergência', controlled: 'Operador Remoto' }
+      ],
+      ucas: [
+        { actionIdx: 3, type: 1, hazardIdx: 0, context: 'Área urbana densa, pedestres em movimento', desc: 'Sistema DAA não detecta pessoa em movimento rápido (criança correndo) devido a limitação do sensor.' },
+        { actionIdx: 3, type: 1, hazardIdx: 1, context: 'Aeronave tripulada não cooperativa (sem transponder)', desc: 'DAA não detecta aeronave tripulada sem transponder ativo em espaço aéreo compartilhado.' },
+        { actionIdx: 4, type: 2, hazardIdx: 2, context: 'Falha de motor em voo sobre área residencial', desc: 'Sistema seleciona ponto de pouso de emergência em área residencial ao invés de área aberta próxima.' },
+        { actionIdx: 2, type: 2, hazardIdx: 3, context: 'Erro de GPS, deriva de posição', desc: 'Drone executa rota baseada em posição GPS incorreta, entrando em zona restrita de aeroporto.' },
+        { actionIdx: 5, type: 1, hazardIdx: 4, context: 'Área urbana com interferência de RF', desc: 'Link C2 perdido devido a interferência em área urbana densa, drone entra em modo de comportamento não previsto.' },
+        { actionIdx: 7, type: 3, hazardIdx: 1, context: 'Alerta emitido tarde demais', desc: 'UTM emite alerta de conflito quando já não há tempo para manobra evasiva eficaz.' },
+        { actionIdx: 1, type: 1, hazardIdx: 2, context: 'Operador monitorando múltiplos drones', desc: 'Operador não intervém a tempo por estar monitorando múltiplos drones simultaneamente (sobrecarga).' },
+        { actionIdx: 6, type: 2, hazardIdx: 3, context: 'UTM autoriza rota muito próxima de zona restrita', desc: 'UTM autoriza rota com margem de segurança insuficiente em relação a zona restrita.' },
+        { actionIdx: 8, type: 4, hazardIdx: 4, context: 'Treinamento apenas teórico', desc: 'Empresa não realiza treinamento prático suficiente em cenários de perda de link C2.' },
+        { actionIdx: 0, type: 1, hazardIdx: 0, context: 'Monitoramento de múltiplas telas', desc: 'Operador não detecta alerta crítico de proximidade com pessoa em solo devido a fadiga de vigilância.' },
+        { actionIdx: 4, type: 1, hazardIdx: 0, context: 'Múltiplas falhas simultâneas', desc: 'Sistema não executa pouso de emergência devido a falha cascata (GPS + sensor + comunicação).' }
+      ],
+      causalFactors: [
+        { ucaIdx: 0, category: 'inadequado', desc: 'Algoritmo DAA não treinado para detectar pedestres em movimento rápido; sensores otimizados para objetos estáticos.' },
+        { ucaIdx: 1, category: 'inadequado', desc: 'Sensores DAA dependem de cooperação do tráfego (transponder); não detectam aeronaves VFR não cooperativas.' },
+        { ucaIdx: 2, category: 'inadequado', desc: 'Algoritmo de seleção de ponto de pouso não prioriza adequadamente áreas desabitadas; base de dados desatualizada.' },
+        { ucaIdx: 3, category: 'dinamico', desc: 'Degradação de sinal GPS em ambiente urbano (multipath) não detectada; sistema continua usando posição incorreta.' },
+        { ucaIdx: 4, category: 'dinamico', desc: 'Ambiente RF urbano imprevisível; sistema não tem redundância de comunicação (apenas link primário 4G).' },
+        { ucaIdx: 5, category: 'processo', desc: 'Algoritmo de detecção de conflito do UTM tem latência alta; não considera velocidade relativa adequadamente.' },
+        { ucaIdx: 6, category: 'fator_humano', desc: 'Operador sobrecarregado com múltiplos drones (ratio 1:10); tempo de atenção dividido reduz capacidade de reação.' },
+        { ucaIdx: 7, category: 'inadequado', desc: 'Margens de segurança do UTM não consideram erros de navegação do drone (incerteza de posição).' },
+        { ucaIdx: 8, category: 'processo', desc: 'Empresa prioriza treinamento teórico (redução de custos) sobre simulações práticas de emergência.' }
+      ],
+      requirements: [
+        { cfIdx: 0, type: 'design', desc: 'Sistema DAA deve detectar pedestres em movimento (até 5m/s) com probabilidade ≥ 99,5% e tempo de alerta ≥ 10s.' },
+        { cfIdx: 1, type: 'design', desc: 'Drone deve ter sensor cooperativo (ADS-B In) E não-cooperativo (radar passivo ou EO/IR) para detecção de tráfego.' },
+        { cfIdx: 2, type: 'design', desc: 'Algoritmo de pouso de emergência deve usar base de dados atualizada de ocupação do solo e priorizar áreas desabitadas.' },
+        { cfIdx: 3, type: 'monitoramento', desc: 'Sistema deve monitorar integridade do GPS (RAIM) e alternar para navegação inercial+visual quando degradação detectada.' },
+        { cfIdx: 4, type: 'design', desc: 'Drone deve ter comunicação redundante (4G + satélite + link dedicado) com failover automático em < 2s.' },
+        { cfIdx: 5, type: 'design', desc: 'UTM deve emitir alertas de conflito com antecedência mínima de 30s, considerando velocidade relativa.' },
+        { cfIdx: 6, type: 'procedimento', desc: 'Ratio operador:drones limitado a 1:3 para operações urbanas; sistema deve alertar operador sobre sobrecarga.' },
+        { cfIdx: 7, type: 'design', desc: 'UTM deve aplicar margem de segurança de 3x o erro de navegação declarado do drone ao autorizar rotas.' }
+      ]
+    }
+  },
+
+  cast_atropelamento: {
+    type: 'cast',
+    data: {
+      accident: {
+        title: 'Atropelamento Fatal de Pedestre por Veículo com AEB - Av. Paulista',
+        date: '2024-08-15',
+        location: 'Av. Paulista, esquina com Rua Augusta, São Paulo - SP',
+        consequences: '1 pedestre falecido (mulher, 34 anos), danos materiais moderados no veículo, trauma psicológico no motorista',
+        description: 'Às 19h45, em condição de chuva moderada e baixa luminosidade, veículo SUV modelo 2023 equipado com sistema AEB de nível 2 colidiu com pedestre que cruzava a faixa de pedestres. O pedestre vestia roupa escura e carregava guarda-chuva. O motorista relatou que o sistema AEB não emitiu alerta nem aplicou frenagem. Testes pós-acidente mostraram que o sistema de câmeras teve desempenho degradado pela chuva no para-brisa, e o LiDAR não detectou o pedestre devido ao guarda-chuva (que alterou a assinatura do objeto).',
+        hazards: 'H-001: Colisão com pedestre em cruzamento; H-004: Sistema AEB desativado silenciosamente por degradação de sensor.'
+      },
+      responsibilities: [
+        { actor: 'Motorista', level: 'operacional', desc: 'Responsabilidade de supervisionar o sistema AEB, manter atenção à via, responder a alertas e assumir controle quando necessário.' },
+        { actor: 'Fabricante do Veículo (OEM)', level: 'executivo', desc: 'Responsabilidade de projetar, testar e validar o sistema AEB para operação em condições reais diversas (chuva, noite, pedestres com acessórios).' },
+        { actor: 'Fornecedor do Sistema AEB (Tier 1)', level: 'gerencial', desc: 'Responsabilidade de desenvolver algoritmos de detecção robustos, realizar testes extensivos em cenários adversos.' },
+        { actor: 'CONTRAN (Conselho Nacional de Trânsito)', level: 'regulador', desc: 'Responsabilidade de estabelecer padrões mínimos de desempenho para sistemas AEB, incluindo testes em condições adversas.' },
+        { actor: 'Concessionária da Via', level: 'gerencial', desc: 'Responsabilidade de manter iluminação adequada da via, sinalização visível e faixa de pedestres em conformidade.' }
+      ],
+      controllers: [
+        { name: 'Motorista', type: 'humano', resp: 'Supervisionar o sistema AEB, manter atenção à via, assumir controle manual quando necessário.' },
+        { name: 'Sistema de Câmeras', type: 'software', resp: 'Detectar e classificar pedestres, veículos e outros objetos através de visão computacional.' },
+        { name: 'Sistema LiDAR', type: 'hardware', resp: 'Detectar obstáculos através de varredura a laser, fornecendo informações de distância e forma.' },
+        { name: 'Unidade de Fusão de Sensores', type: 'software', resp: 'Combinar dados de câmeras, LiDAR e radar para criar representação do ambiente.' },
+        { name: 'Unidade de Decisão AEB', type: 'software', resp: 'Calcular risco de colisão (TTC), decidir se acionar frenagem e determinar intensidade.' },
+        { name: 'Interface HMI do Veículo', type: 'software', resp: 'Alertar motorista sobre colisões iminentes e indicar status do sistema AEB.' }
+      ],
+      actions: [
+        { controller: 'Sistema de Câmeras', desc: 'Detectar pedestre cruzando a faixa', type: 1, contrib: 'sim', evidence: 'Logs mostram que câmera não classificou objeto como pedestre (confiança abaixo do limiar de 70%).' },
+        { controller: 'Sistema LiDAR', desc: 'Detectar pedestre com guarda-chuva', type: 1, contrib: 'sim', evidence: 'Guarda-chuva alterou assinatura LiDAR, objeto foi classificado como "poste".' },
+        { controller: 'Unidade de Fusão de Sensores', desc: 'Confirmar detecção de pedestre', type: 1, contrib: 'sim', evidence: 'Sem confirmação de nenhum sensor, fusão não gerou objeto "pedestre".' },
+        { controller: 'Unidade de Decisão AEB', desc: 'Calcular TTC e decidir frenagem', type: 1, contrib: 'sim', evidence: 'Sem objeto pedestre na lista, decisão de frenagem não foi tomada.' },
+        { controller: 'Interface HMI', desc: 'Alertar motorista sobre pedestre', type: 1, contrib: 'sim', evidence: 'Sem detecção, nenhum alerta foi emitido ao motorista.' },
+        { controller: 'Motorista', desc: 'Manter atenção à via e detectar pedestre visualmente', type: 1, contrib: 'parcial', evidence: 'Motorista relatou que estava olhando para a via, mas não viu pedestre devido à chuva.' },
+        { controller: 'Motorista', desc: 'Assumir controle e frear manualmente', type: 1, contrib: 'parcial', evidence: 'Motorista acionou freio apenas ~0,8s antes do impacto.' },
+        { controller: 'Interface HMI', desc: 'Indicar status do sistema AEB', type: 2, contrib: 'parcial', evidence: 'HMI indicava "AEB Ativo" mesmo com desempenho degradado dos sensores pela chuva.' }
+      ],
+      analysis: [
+        { controller: 'Sistema de Câmeras', aspect: 'modelo', desc: 'Modelo de detecção de pedestres não foi treinado adequadamente com imagens de pedestres com guarda-chuva em condições de chuva e baixa luminosidade.' },
+        { controller: 'Sistema LiDAR', aspect: 'modelo', desc: 'Algoritmo de classificação LiDAR não considera a possibilidade de pedestres carregando objetos grandes (guarda-chuvas, sacolas).' },
+        { controller: 'Unidade de Fusão de Sensores', aspect: 'modelo', desc: 'Estratégia de fusão requer confirmação de múltiplos sensores. Em condições adversas onde ambos degradam, sistema falha silenciosamente.' },
+        { controller: 'Interface HMI', aspect: 'informacao', desc: 'HMI não fornece feedback ao motorista sobre degradação de desempenho dos sensores.' },
+        { controller: 'Fabricante do Veículo (OEM)', aspect: 'incentivos', desc: 'OEM priorizou lançamento do veículo com AEB antes de completar validação em condições adversas brasileiras. Pressão competitiva.' },
+        { controller: 'CONTRAN', aspect: 'regulacao', desc: 'Regulamentação brasileira para AEB não exige testes em condições de chuva, baixa luminosidade ou com pedestres com acessórios.' },
+        { controller: 'Motorista', aspect: 'carga', desc: 'Treinamento do motorista foi limitado a 30 minutos na entrega do veículo, sem simulação de condições adversas.' }
+      ],
+      recommendations: [
+        { area: 'Projeto do Sistema AEB', priority: 'alta', desc: 'OEM deve atualizar algoritmos de detecção de pedestres com dataset diversificado incluindo cenários brasileiros. Implementar mecanismo de detecção de degradação de sensores.' },
+        { area: 'Interface HMI', priority: 'alta', desc: 'HMI deve indicar claramente ao motorista quando sensores estão com desempenho degradado. Implementar "disengagement notification" obrigatória.' },
+        { area: 'Regulamentação CONTRAN', priority: 'alta', desc: 'CONTRAN deve atualizar resolução para exigir testes de AEB em condições de chuva, baixa luminosidade e com pedestres portando objetos.' },
+        { area: 'Treinamento de Motoristas', priority: 'media', desc: 'OEMs e concessionárias devem implementar treinamento obrigatório de no mínimo 2 horas sobre sistemas ADAS.' },
+        { area: 'Manual do Proprietário', priority: 'media', desc: 'Manual deve ter seção destacada sobre limitações do AEB em condições adversas, com linguagem acessível.' },
+        { area: 'Infraestrutura Viária', priority: 'media', desc: 'Concessionária deve melhorar iluminação da faixa de pedestres e implementar sinalização ativa (luzes LED no solo).' },
+        { area: 'Investigação de Acidentes', priority: 'baixa', desc: 'Criar protocolo nacional de investigação de acidentes envolvendo veículos com ADAS, com acesso obrigatório a dados do sistema (EDR).' },
+        { area: 'Campanha Pública', priority: 'baixa', desc: 'DENATRAN deve lançar campanha pública sobre limitações de sistemas de assistência à direção.' }
+      ]
+    }
+  },
+
+  cast_medicamento: {
+    type: 'cast',
+    data: {
+      accident: {
+        title: 'Overdose Fatal de Cloreto de Potássio em UTI - Hospital Municipal',
+        date: '2024-03-22',
+        location: 'UTI Cardiovascular, Hospital Municipal São Lucas, Porto Alegre - RS',
+        consequences: '1 óbito (paciente masculino, 67 anos, pós-operatório de revascularização miocárdica), processo administrativo no CRM, ação civil pública',
+        description: 'Às 03h20 da madrugada, enfermeiro do plantão noturno programou bomba de infusão para administrar cloreto de potássio 19,1% em bolus ao invés de infusão lenta diluída. A dose programada foi de 40mL/h ao invés da dose prescrita de 10mL/h diluída em SF 0,9%. O paciente desenvolveu arritmia ventricular em 12 minutos e evoluiu a óbito em 45 minutos. Investigação revelou que: (1) a biblioteca de drogas tinha limite superior de 40mL/h para KCl; (2) o alerta de dose foi "soft" (sobreponível); (3) o enfermeiro estava em 10ª hora de plantão duplo; (4) não houve verificação independente; (5) o PEP não alertou sobre interação com outros medicamentos.',
+        hazards: 'H-001: Overdose de medicamento de alto risco; H-003: Interrupção de processo seguro; H-004: Interação medicamentosa não detectada.'
+      },
+      responsibilities: [
+        { actor: 'Enfermeiro do Plantão', level: 'operacional', desc: 'Programar bomba de infusão conforme prescrição, realizar verificação independente de medicamentos de alto risco, monitorar paciente.' },
+        { actor: 'Enfermeiro Supervisor', level: 'gerencial', desc: 'Supervisionar equipe de enfermagem, garantir cumprimento de protocolos de segurança, organizar escala de plantão.' },
+        { actor: 'Farmacêutico Clínico', level: 'gerencial', desc: 'Validar prescrições, atualizar biblioteca de drogas das bombas, revisar limites de segurança trimestralmente.' },
+        { actor: 'Direção Clínica do Hospital', level: 'executivo', desc: 'Garantir recursos adequados para segurança do paciente, implementar cultura de segurança, investir em tecnologia.' },
+        { actor: 'COREN-RS (Conselho Regional de Enfermagem)', level: 'regulador', desc: 'Fiscalizar exercício profissional, estabelecer normas sobre carga horária e supervisão, investigar denúncias.' }
+      ],
+      controllers: [
+        { name: 'Enfermeiro do Plantão', type: 'humano', resp: 'Programar bomba, verificar prescrição, monitorar paciente, responder a alertas.' },
+        { name: 'Bomba de Infusão (Modelo XYZ-2000)', type: 'software', resp: 'Administrar medicamento na taxa programada, validar contra biblioteca de drogas, emitir alertas de dose.' },
+        { name: 'Sistema PEP (Prontuário Eletrônico)', type: 'software', resp: 'Registrar prescrições, alertar sobre interações, fornecer histórico do paciente.' },
+        { name: 'Médico Prescritor', type: 'humano', resp: 'Prescrever com dose, via, diluição e taxa corretas; considerar interações.' },
+        { name: 'Farmacêutico Clínico', type: 'humano', resp: 'Validar biblioteca de drogas, revisar limites, atualizar base de interações.' }
+      ],
+      actions: [
+        { controller: 'Enfermeiro do Plantão', desc: 'Programar bomba com dose de 40mL/h ao invés de 10mL/h diluído', type: 2, contrib: 'sim', evidence: 'Logs da bomba mostram programação de 40mL/h. Enfermeiro confessou erro.' },
+        { controller: 'Enfermeiro do Plantão', desc: 'Pular verificação independente (dupla checagem)', type: 1, contrib: 'sim', evidence: 'Registro eletrônico não mostra segunda assinatura de verificação.' },
+        { controller: 'Bomba de Infusão', desc: 'Validar dose contra biblioteca de drogas', type: 2, contrib: 'sim', evidence: 'Biblioteca tinha limite superior de 40mL/h para KCl 19,1% - valor incorreto.' },
+        { controller: 'Bomba de Infusão', desc: 'Emitir alerta de dose fora do limite', type: 4, contrib: 'sim', evidence: 'Alerta emitido foi "soft" (sobreponível). Enfermeiro sobreposto sem analisar.' },
+        { controller: 'Sistema PEP', desc: 'Alertar sobre interação medicamentosa', type: 1, contrib: 'parcial', evidence: 'PEP não alertou sobre interação entre KCl e digoxina. Base desatualizada há 8 meses.' },
+        { controller: 'Farmacêutico Clínico', desc: 'Atualizar biblioteca de drogas trimestralmente', type: 1, contrib: 'sim', evidence: 'Última revisão foi há 14 meses. Farmacêutico estava de licença médica.' },
+        { controller: 'Enfermeiro Supervisor', desc: 'Organizar escala dentro dos limites legais', type: 2, contrib: 'parcial', evidence: 'Escala mostrou plantão duplo (24h seguidas), excedendo limite legal.' }
+      ],
+      analysis: [
+        { controller: 'Bomba de Infusão', aspect: 'modelo', desc: 'Interface da bomba confusa: programação de concentração e taxa em telas separadas, sem confirmação visual clara da dose final.' },
+        { controller: 'Bomba de Infusão', aspect: 'incentivos', desc: 'Configuração de alertas foi alterada pela direção para reduzir "alert fatigue", transformando alertas críticos em "soft" (sobreponíveis).' },
+        { controller: 'Enfermeiro do Plantão', aspect: 'carga', desc: 'Enfermeiro em 10ª hora de plantão duplo, com fadiga cognitiva significativa. Após 12h, erro médico aumenta em 36%. Ratio inadequado para UTI.' },
+        { controller: 'Enfermeiro Supervisor', aspect: 'incentivos', desc: 'Hospital com déficit de enfermeiros; supervisão prioriza "cobrir buracos" na escala sobre garantir segurança.' },
+        { controller: 'Farmacêutico Clínico', aspect: 'coordenacao', desc: 'Ausência de farmacêutico por licença médica não teve plano de contingência. Biblioteca ficou sem revisão por 14 meses.' },
+        { controller: 'Direção Clínica do Hospital', aspect: 'cultura', desc: 'Cultura de segurança fraca: não há sistema de notificação de quase-erros, não há análise periódica de incidentes.' },
+        { controller: 'COREN-RS', aspect: 'regulacao', desc: 'Fiscalização do COREN não identificou violações de carga horária em inspeção realizada 6 meses antes.' }
+      ],
+      recommendations: [
+        { area: 'Tecnologia da Bomba', priority: 'alta', desc: 'Substituir bombas por modelo com interface DERS robusto, com alertas "hard" obrigatórios para medicamentos ISMP. Implementar código de barras.' },
+        { area: 'Política de Alertas', priority: 'alta', desc: 'Revisão imediata de todos os alertas de medicamentos de alto risco, restaurando alertas "hard" (bloqueantes) para KCl, insulina, heparina.' },
+        { area: 'Gestão de Escalas', priority: 'alta', desc: 'Implementar sistema eletrônico de escalas que bloqueie plantões duplos. Contratar enfermeiros para manter ratio 1:4 (grave) ou 1:6 (semi-intensivo).' },
+        { area: 'Processos de Segurança', priority: 'alta', desc: 'Tornar verificação independente OBRIGATÓRIA e registrada eletronicamente para todos os medicamentos de alto risco.' },
+        { area: 'Atualização da Biblioteca', priority: 'media', desc: 'Implementar processo mensal de revisão da biblioteca com backup obrigatório em caso de ausência do farmacêutico.' },
+        { area: 'Cultura de Segurança', priority: 'media', desc: 'Implementar programa de cultura de segurança com notificação anônima de quase-erros, análise mensal de incidentes, simulação trimestral.' },
+        { area: 'Fiscalização COREN', priority: 'baixa', desc: 'COREN deve implementar sistema eletrônico de denúncias acessível, realizar inspeções não anunciadas em UTIs.' }
+      ]
+    }
+  },
+
+  cast_drone: {
+    type: 'cast',
+    data: {
+      accident: {
+        title: 'Queda de Drone de Entrega em Área Residencial - Bairro Moema',
+        date: '2025-01-10',
+        location: 'Rua Canário, Bairro Moema, São Paulo - SP',
+        consequences: '2 feridos leves (moradores atingidos por destroços), danos materiais em 3 veículos estacionados, drone destruído, interrupção de operações por 2 semanas',
+        description: 'Às 14h30, drone de entrega modelo CargoDrone CD-500, operado pela empresa SkyLog Brasil, sofreu perda de sinal GPS seguida de perda do link de comunicação 4G enquanto sobrevoava área residencial densa. O drone entrou em modo "return-to-home" (RTH) mas, sem GPS, utilizou navegação inercial que acumulou erro de posição. O sistema tentou pousar em coordenadas incorretas, colidindo com árvore e caindo sobre calçada com pedestres. Investigação revelou: (1) interferência de RF na região; (2) drone não tinha sistema de pouso de emergência baseado em visão; (3) operador estava monitorando 8 drones simultaneamente; (4) rota autorizada com margem insuficiente; (5) manutenção preventiva atrasada em 15 dias.',
+        hazards: 'H-001: Colisão com pessoa em solo; H-003: Drone cai em área residencial; H-005: Drone perde link de comunicação.'
+      },
+      responsibilities: [
+        { actor: 'Operador Remoto', level: 'operacional', desc: 'Monitorar telemetria dos drones, intervir em emergências, tomar decisão de abortar missão, manter comunicação com UTM.' },
+        { actor: 'SkyLog Brasil (Empresa Operadora)', level: 'executivo', desc: 'Treinar operadores adequadamente, manter frota em condições aeronavegáveis, definir procedimentos operacionais seguros.' },
+        { actor: 'Fabricante do Drone (CargoDrone)', level: 'gerencial', desc: 'Projetar sistema de navegação redundante, implementar procedimentos de fallback robustos, fornecer documentação clara.' },
+        { actor: 'ANAC (Agência Nacional de Aviação Civil)', level: 'regulador', desc: 'Certificar operações RPAS, definir regras de espaço aéreo, fiscalizar operadores, estabelecer requisitos de aeronavegabilidade.' }
+      ],
+      controllers: [
+        { name: 'Operador Remoto', type: 'humano', resp: 'Monitorar telemetria, intervir em emergências, decidir abortar missão.' },
+        { name: 'Sistema de Navegação Autônoma do Drone', type: 'software', resp: 'Executar rota, detectar obstáculos, gerenciar fallbacks em caso de perda de GPS ou comunicação.' },
+        { name: 'Sistema de Comunicação (Datalink 4G)', type: 'hardware', resp: 'Manter link C2 entre drone e estação em solo, transmitir telemetria.' },
+        { name: 'Sistema UTM (Gerenciamento de Tráfego)', type: 'software', resp: 'Autorizar rotas, coordenar tráfego, monitorar conformidade.' },
+        { name: 'SkyLog Brasil (Empresa Operadora)', type: 'organizacional', resp: 'Treinar operadores, manter frota, definir procedimentos, garantir conformidade.' }
+      ],
+      actions: [
+        { controller: 'Sistema de Comunicação (Datalink 4G)', desc: 'Manter link C2 estável', type: 1, contrib: 'sim', evidence: 'Logs mostram perda de link 4G por 47 segundos devido a interferência de RF.' },
+        { controller: 'Sistema de Navegação Autônoma', desc: 'Detectar perda de GPS e alternar para modo alternativo', type: 3, contrib: 'sim', evidence: 'Sistema demorou 8s para alternar para navegação inercial.' },
+        { controller: 'Sistema de Navegação Autônoma', desc: 'Executar procedimento de pouso de emergência', type: 2, contrib: 'sim', evidence: 'Sistema tentou pousar em coordenadas incorretas (erro de 180m na inercial).' },
+        { controller: 'Operador Remoto', desc: 'Monitorar telemetria e detectar perda de link', type: 1, contrib: 'parcial', evidence: 'Operador demorou 23s para perceber perda de link (monitorando 8 drones).' },
+        { controller: 'Operador Remoto', desc: 'Acionar procedimento manual de emergência', type: 1, contrib: 'parcial', evidence: 'Quando percebeu perda, drone já estava sobre área residencial.' },
+        { controller: 'Sistema UTM', desc: 'Autorizar rota sobre área residencial', type: 2, contrib: 'sim', evidence: 'UTM autorizou rota a apenas 30m de residências, margem inferior ao recomendado (100m).' },
+        { controller: 'SkyLog Brasil', desc: 'Manter manutenção preventiva em dia', type: 4, contrib: 'parcial', evidence: 'Manutenção do sistema de navegação estava atrasada em 15 dias.' }
+      ],
+      analysis: [
+        { controller: 'Sistema de Navegação Autônoma', aspect: 'modelo', desc: 'Sistema não possui redundância de navegação além de GPS e inercial. Falta sistema de navegação visual (VPS) ou baseado em landmarks.' },
+        { controller: 'Sistema de Comunicação', aspect: 'modelo', desc: 'Drone possui apenas um link de comunicação (4G), sem redundância (satélite ou link dedicado).' },
+        { controller: 'Operador Remoto', aspect: 'carga', desc: 'Operador monitorando 8 drones simultaneamente excede capacidade cognitiva humana. Ratio acima de 1:3 reduz drasticamente capacidade de reação.' },
+        { controller: 'Sistema UTM', aspect: 'modelo', desc: 'UTM não considera incerteza de navegação do drone ao autorizar rotas. Margem de segurança fixa não considera erro acumulado.' },
+        { controller: 'SkyLog Brasil', aspect: 'incentivos', desc: 'Empresa prioriza número de entregas por dia sobre segurança. Operadores avaliados por produtividade. Manutenção vista como "custo".' },
+        { controller: 'ANAC', aspect: 'regulacao', desc: 'Regulamentação RBAC-E 94 não exige redundância de navegação ou comunicação para drones urbanos. Não há limite para ratio operador:drones.' }
+      ],
+      recommendations: [
+        { area: 'Redundância de Navegação', priority: 'alta', desc: 'Fabricante deve implementar sistema de navegação visual (VPS) como fallback terciário, além de GPS e inercial.' },
+        { area: 'Redundância de Comunicação', priority: 'alta', desc: 'Drone deve ter no mínimo 2 links de comunicação independentes (4G + satélite ou link dedicado) com failover automático em < 2s.' },
+        { area: 'Ratio Operador:Drones', priority: 'alta', desc: 'SkyLog deve reduzir ratio para no máximo 1:3 em operações urbanas. Interface deve implementar "cognitive load monitoring".' },
+        { area: 'Algoritmo de Pouso de Emergência', priority: 'alta', desc: 'Sistema deve usar base de dados atualizada de ocupação do solo e visão computacional em tempo real para selecionar ponto seguro.' },
+        { area: 'UTM e Margens de Segurança', priority: 'media', desc: 'UTM deve aplicar margem de segurança dinâmica baseada em erro de navegação declarado do drone (mínimo 3x erro).' },
+        { area: 'Cultura de Segurança da SkyLog', priority: 'media', desc: 'Empresa deve reestruturar KPIs para priorizar segurança sobre produtividade. Implementar programa de notificação de quase-erros.' },
+        { area: 'Regulamentação ANAC', priority: 'baixa', desc: 'ANAC deve atualizar RBAC-E 94 para exigir redundância de navegação e comunicação em operações urbanas, estabelecer limites de ratio.' }
+      ]
+    }
+  }
+};
+
+// ============ UTILITIES ============
+function showToast(message, type = 'success') {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'} ${message}`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 4000);
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(`${tabName}-panel`).classList.add('active');
+  if (tabName === 'dashboard') updateDashboard();
+}
+
+function showHelp() { document.getElementById('help-modal').classList.add('active'); }
+function showExamplesModal() { document.getElementById('examples-modal').classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+function resetAll() {
+  if (!confirm('Tem certeza que deseja limpar TODOS os dados? Esta ação não pode ser desfeita.')) return;
+  localStorage.removeItem('stpaData');
+  localStorage.removeItem('castData');
+  location.reload();
+}
+
+function updateProgress(panel, completedSteps) {
+  const panelEl = document.getElementById(`${panel}-panel`);
+  panelEl.querySelectorAll('.progress-step').forEach((step, idx) => {
+    step.classList.remove('completed', 'current');
+    if (idx < completedSteps) step.classList.add('completed');
+    else if (idx === completedSteps) step.classList.add('current');
+  });
+}
+
+function updateCounts() {
+  const stpaCount = stpaData.hazards.length + stpaData.ucas.length + stpaData.requirements.length;
+  const castCount = castData.responsibilities.length + castData.actions.length + castData.recommendations.length;
+  document.getElementById('stpa-count').textContent = stpaCount;
+  document.getElementById('cast-count').textContent = castCount;
+}
+
+function selectSeverity(el) {
+  document.querySelectorAll('#stpa-hazard-severity .severity-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedSeverity = el.dataset.value;
+}
+
+function selectUCAType(el) {
+  document.querySelectorAll('#stpa-uca-type-selector .uca-type-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedUCAType = el.dataset.value;
+}
+
+// ============ LOAD EXAMPLE - VERSÃO CORRIGIDA E ROBUSTA ============
+function loadExample(exampleKey) {
+  console.log('🔍 Iniciando carregamento do exemplo:', exampleKey);
+
+  const example = EXAMPLES_DB[exampleKey];
+  if (!example) {
+    showToast('Exemplo não encontrado: ' + exampleKey, 'error');
+    console.error('Exemplo não encontrado:', exampleKey);
+    return;
+  }
+
+  const confirmMsg = example.type === 'stpa'
+    ? 'Carregar este exemplo substituirá os dados atuais do STPA. Continuar?'
+    : 'Carregar este exemplo substituirá os dados atuais do CAST. Continuar?';
+
+  if (!confirm(confirmMsg)) {
+    console.log('⚠️ Usuário cancelou o carregamento');
+    return;
+  }
+
+  try {
+    showToast('🔄 Carregando exemplo...', 'info');
+
+    if (example.type === 'stpa') {
+      loadSTPAExample(example.data);
+      closeModal('examples-modal');
+
+      // Espera um pouco para garantir que o modal fechou
+      setTimeout(() => {
+        const stpaTab = document.querySelector('.tab-btn[data-tab="stpa"]');
+        if (stpaTab) {
+          switchTab('stpa', stpaTab);
+          showToast(`✅ Exemplo STPA carregado com sucesso!`);
+        } else {
+          showToast('⚠️ Aba STPA não encontrada', 'error');
+        }
+      }, 100);
+    } else if (example.type === 'cast') {
+      loadCASTExample(example.data);
+      closeModal('examples-modal');
+
+      setTimeout(() => {
+        const castTab = document.querySelector('.tab-btn[data-tab="cast"]');
+        if (castTab) {
+          switchTab('cast', castTab);
+          showToast(`✅ Exemplo CAST carregado com sucesso!`);
+        } else {
+          showToast('⚠️ Aba CAST não encontrada', 'error');
+        }
+      }, 100);
+    }
+
+    autoSave();
+    console.log('✅ Exemplo carregado com sucesso');
+  } catch (e) {
+    console.error('❌ Erro ao carregar exemplo:', e);
+    showToast('Erro ao carregar exemplo: ' + e.message, 'error');
+  }
+}
+
+function loadSTPAExample(data) {
+  console.log('📋 Carregando dados STPA...');
+
+  // Reset completo dos dados
+  stpaData = {
+    system: {
+      name: data.system.name || '',
+      goal: data.system.goal || '',
+      boundary: data.system.boundary || ''
+    },
+    hazards: [],
+    controllers: [],
+    actions: [],
+    ucas: [],
+    causalFactors: [],
+    requirements: []
+  };
+
+  // Atualiza campos do formulário
+  document.getElementById('stpa-system-name').value = data.system.name || '';
+  document.getElementById('stpa-system-goal').value = data.system.goal || '';
+  document.getElementById('stpa-system-boundary').value = data.system.boundary || '';
+
+  // 1. Adiciona perigos e mapeia IDs
+  const hazardIds = [];
+  data.hazards.forEach((h, idx) => {
+    const newId = genId();
+    stpaData.hazards.push({ id: newId, desc: h.desc, severity: h.severity });
+    hazardIds.push(newId);
+    console.log(`  ✓ Perigo ${idx+1}: ${h.desc.substring(0, 40)}...`);
+  });
+
+  // 2. Adiciona controladores
+  data.controllers.forEach((c, idx) => {
+    const newId = genId();
+    stpaData.controllers.push({
+      id: newId,
+      name: c.name,
+      type: c.type,
+      resp: c.resp
+    });
+    console.log(`  ✓ Controlador ${idx+1}: ${c.name}`);
+  });
+
+  // 3. Adiciona ações
+  const actionIds = [];
+  data.actions.forEach((a, idx) => {
+    const newId = genId();
+    stpaData.actions.push({
+      id: newId,
+      controller: a.controller,
+      desc: a.desc,
+      controlled: a.controlled
+    });
+    actionIds.push(newId);
+    console.log(`  ✓ Ação ${idx+1}: ${a.desc.substring(0, 40)}...`);
+  });
+
+  // 4. Adiciona UCAs usando os IDs mapeados
+  const ucaIds = [];
+  data.ucas.forEach((u, idx) => {
+    const action = stpaData.actions[u.actionIdx];
+    const hazard = stpaData.hazards[u.hazardIdx];
+
+    if (!action) {
+      console.warn(`  ⚠️ UCA ${idx+1}: ação índice ${u.actionIdx} não existe`);
+      return;
+    }
+    if (!hazard) {
+      console.warn(`  ⚠️ UCA ${idx+1}: perigo índice ${u.hazardIdx} não existe`);
+      return;
+    }
+
+    const newId = genId();
+    stpaData.ucas.push({
+      id: newId,
+      actionId: action.id,
+      actionDesc: action.desc,
+      controller: action.controller,
+      type: u.type,
+      hazardId: hazard.id,
+      hazardDesc: hazard.desc,
+      context: u.context || '',
+      desc: u.desc
+    });
+    ucaIds.push(newId);
+    console.log(`  ✓ UCA ${idx+1}: Tipo ${u.type} - ${action.desc.substring(0, 30)}...`);
+  });
+
+  // 5. Adiciona fatores causais
+  data.causalFactors.forEach((cf, idx) => {
+    const uca = stpaData.ucas[cf.ucaIdx];
+    if (!uca) {
+      console.warn(`  ⚠️ CF ${idx+1}: UCA índice ${cf.ucaIdx} não existe`);
+      return;
+    }
+
+    const newId = genId();
+    stpaData.causalFactors.push({
+      id: newId,
+      ucaId: uca.id,
+      category: cf.category,
+      desc: cf.desc
+    });
+    console.log(`  ✓ Fator Causal ${idx+1}: ${cf.category}`);
+  });
+
+  // 6. Adiciona requisitos
+  data.requirements.forEach((req, idx) => {
+    const cf = stpaData.causalFactors[req.cfIdx];
+    if (!cf) {
+      console.warn(`  ⚠️ Req ${idx+1}: CF índice ${req.cfIdx} não existe`);
+      return;
+    }
+
+    const newId = genId();
+    stpaData.requirements.push({
+      id: newId,
+      cfId: cf.id,
+      type: req.type,
+      desc: req.desc
+    });
+    console.log(`  ✓ Requisito ${idx+1}: ${req.type}`);
+  });
+
+  // Renderiza tudo
+  console.log('🎨 Renderizando interface...');
+  renderHazards();
+  renderControllers();
+  renderActions();
+  renderUCAs();
+  renderCFs();
+  renderReqs();
+  updateSelects();
+  updateDiagram();
+
+  console.log(`✅ STPA carregado: ${stpaData.hazards.length} perigos, ${stpaData.controllers.length} controladores, ${stpaData.actions.length} ações, ${stpaData.ucas.length} UCAs, ${stpaData.causalFactors.length} fatores, ${stpaData.requirements.length} requisitos`);
+}
+
+function loadCASTExample(data) {
+  console.log('🔍 Carregando dados CAST...');
+
+  // Reset completo dos dados
+  castData = {
+    accident: {
+      title: data.accident.title || '',
+      date: data.accident.date || '',
+      location: data.accident.location || '',
+      consequences: data.accident.consequences || '',
+      description: data.accident.description || '',
+      hazards: data.accident.hazards || ''
+    },
+    responsibilities: [],
+    controllers: [],
+    actions: [],
+    analysis: [],
+    recommendations: []
+  };
+
+  // Atualiza campos do formulário
+  document.getElementById('cast-accident-title').value = data.accident.title || '';
+  document.getElementById('cast-accident-date').value = data.accident.date || '';
+  document.getElementById('cast-accident-location').value = data.accident.location || '';
+  document.getElementById('cast-accident-consequences').value = data.accident.consequences || '';
+  document.getElementById('cast-accident-desc').value = data.accident.description || '';
+  document.getElementById('cast-accident-hazards').value = data.accident.hazards || '';
+
+  // 1. Adiciona responsabilidades
+  data.responsibilities.forEach((r, idx) => {
+    const newId = genId();
+    castData.responsibilities.push({
+      id: newId,
+      actor: r.actor,
+      level: r.level,
+      desc: r.desc
+    });
+    console.log(`  ✓ Responsabilidade ${idx+1}: ${r.actor}`);
+  });
+
+  // 2. Adiciona controladores
+  data.controllers.forEach((c, idx) => {
+    const newId = genId();
+    castData.controllers.push({
+      id: newId,
+      name: c.name,
+      type: c.type,
+      resp: c.resp
+    });
+    console.log(`  ✓ Controlador ${idx+1}: ${c.name}`);
+  });
+
+  // 3. Adiciona ações
+  data.actions.forEach((a, idx) => {
+    const newId = genId();
+    castData.actions.push({
+      id: newId,
+      controller: a.controller,
+      desc: a.desc,
+      type: a.type,
+      contrib: a.contrib,
+      evidence: a.evidence || ''
+    });
+    console.log(`  ✓ Ação ${idx+1}: ${a.desc.substring(0, 40)}...`);
+  });
+
+  // 4. Adiciona análises
+  data.analysis.forEach((a, idx) => {
+    const newId = genId();
+    castData.analysis.push({
+      id: newId,
+      controller: a.controller,
+      aspect: a.aspect,
+      desc: a.desc
+    });
+    console.log(`  ✓ Análise ${idx+1}: ${a.aspect}`);
+  });
+
+  // 5. Adiciona recomendações
+  data.recommendations.forEach((r, idx) => {
+    const newId = genId();
+    castData.recommendations.push({
+      id: newId,
+      area: r.area,
+      priority: r.priority,
+      desc: r.desc
+    });
+    console.log(`  ✓ Recomendação ${idx+1}: ${r.area}`);
+  });
+
+  // Renderiza tudo
+  console.log('🎨 Renderizando interface...');
+  renderResp();
+  renderCASTControllers();
+  renderCASTActions();
+  renderAnalysis();
+  renderRecs();
+  updateCASTSelects();
+
+  console.log(`✅ CAST carregado: ${castData.responsibilities.length} responsabilidades, ${castData.controllers.length} controladores, ${castData.actions.length} ações, ${castData.analysis.length} análises, ${castData.recommendations.length} recomendações`);
+}
+
+// ============ STPA FUNCTIONS ============
+function saveSystemInfo() {
+  stpaData.system = {
+    name: document.getElementById('stpa-system-name').value,
+    goal: document.getElementById('stpa-system-goal').value,
+    boundary: document.getElementById('stpa-system-boundary').value
+  };
+  autoSave();
+  showToast('Informações do sistema salvas');
+}
+
+function addHazard() {
+  const desc = document.getElementById('stpa-hazard-desc').value.trim();
+  if (!desc) { showToast('Descreva o perigo', 'error'); return; }
+  if (!selectedSeverity) { showToast('Selecione a severidade', 'error'); return; }
+
+  stpaData.hazards.push({ id: genId(), desc, severity: parseInt(selectedSeverity) });
+  document.getElementById('stpa-hazard-desc').value = '';
+  document.querySelectorAll('#stpa-hazard-severity .severity-option').forEach(o => o.classList.remove('selected'));
+  selectedSeverity = null;
+  renderHazards();
+  updateSelects();
+  autoSave();
+  showToast('Perigo adicionado');
+}
+
+function renderHazards() {
+  const list = document.getElementById('stpa-hazards-list');
+  if (stpaData.hazards.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><h4>Nenhum perigo identificado</h4><p>Adicione perigos do sistema para continuar a análise</p></div>`;
+    return;
+  }
+  list.innerHTML = stpaData.hazards.map(h => {
+    const sevColors = ['', 'success', 'success', 'warning', 'warning', 'danger'];
+    const sevLabels = ['', 'Desprezível', 'Menor', 'Moderada', 'Crítica', 'Catastrófica'];
+    return `
+      <div class="item-card">
+        <div class="item-card-header">
+          <div class="item-title">${h.desc}</div>
+          <button class="btn btn-danger" onclick="removeHazard('${h.id}')">🗑️</button>
+        </div>
+        <div class="item-meta">
+          <span class="tag tag-${sevColors[h.severity]}">Severidade ${h.severity}/5 - ${sevLabels[h.severity]}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeHazard(id) {
+  if (!confirm('Remover este perigo?')) return;
+  stpaData.hazards = stpaData.hazards.filter(h => h.id !== id);
+  renderHazards();
+  updateSelects();
+  autoSave();
+}
+
+function addController() {
+  const name = document.getElementById('stpa-controller-name').value.trim();
+  if (!name) { showToast('Informe o nome do controlador', 'error'); return; }
+
+  stpaData.controllers.push({
+    id: genId(),
+    name,
+    type: document.getElementById('stpa-controller-type').value,
+    resp: document.getElementById('stpa-controller-resp').value
+  });
+  document.getElementById('stpa-controller-name').value = '';
+  document.getElementById('stpa-controller-resp').value = '';
+  renderControllers();
+  updateSelects();
+  updateDiagram();
+  autoSave();
+  showToast('Controlador adicionado');
+}
+
+function renderControllers() {
+  const list = document.getElementById('stpa-controllers-list');
+  if (stpaData.controllers.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎯</div><h4>Nenhum controlador</h4><p>Adicione controladores para definir o modelo de controle</p></div>`;
+    return;
+  }
+  list.innerHTML = stpaData.controllers.map(c => {
+    const typeLabels = { humano: '👤 Humano', software: '💻 Software', hardware: '⚙️ Hardware', organizacional: '🏢 Organizacional', regulador: '📋 Regulador' };
+    return `
+      <div class="item-card">
+        <div class="item-card-header">
+          <div class="item-title">${c.name}</div>
+          <button class="btn btn-danger" onclick="removeController('${c.id}')">🗑️</button>
+        </div>
+        <div class="item-meta">
+          <span class="tag tag-primary">${typeLabels[c.type] || c.type}</span>
+        </div>
+        ${c.resp ? `<div class="item-description">${c.resp}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function removeController(id) {
+  if (!confirm('Remover este controlador?')) return;
+  stpaData.controllers = stpaData.controllers.filter(c => c.id !== id);
+  renderControllers();
+  updateSelects();
+  updateDiagram();
+  autoSave();
+}
+
+function addControlAction() {
+  const controller = document.getElementById('stpa-action-controller').value;
+  const desc = document.getElementById('stpa-action-desc').value.trim();
+  const controlled = document.getElementById('stpa-action-controlled').value.trim();
+  if (!controller) { showToast('Selecione um controlador', 'error'); return; }
+  if (!desc) { showToast('Descreva a ação de controle', 'error'); return; }
+  if (!controlled) { showToast('Informe o processo controlado', 'error'); return; }
+
+  stpaData.actions.push({ id: genId(), controller, desc, controlled });
+  document.getElementById('stpa-action-desc').value = '';
+  document.getElementById('stpa-action-controlled').value = '';
+  renderActions();
+  updateSelects();
+  updateDiagram();
+  autoSave();
+  showToast('Ação de controle adicionada');
+}
+
+function renderActions() {
+  const list = document.getElementById('stpa-actions-list');
+  if (stpaData.actions.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚙️</div><h4>Nenhuma ação de controle</h4><p>Adicione ações de controle para identificar UCAs</p></div>`;
+    return;
+  }
+  list.innerHTML = stpaData.actions.map(a => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">${a.desc}</div>
+        <button class="btn btn-danger" onclick="removeAction('${a.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-primary">🎯 ${a.controller}</span>
+        <span class="tag tag-info">⚙️ ${a.controlled}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function removeAction(id) {
+  if (!confirm('Remover esta ação?')) return;
+  stpaData.actions = stpaData.actions.filter(a => a.id !== id);
+  renderActions();
+  updateSelects();
+  updateDiagram();
+  autoSave();
+}
+
+function addUCA() {
+  const actionId = document.getElementById('stpa-uca-action').value;
+  const hazardId = document.getElementById('stpa-uca-hazard').value;
+  const desc = document.getElementById('stpa-uca-desc').value.trim();
+  if (!actionId) { showToast('Selecione uma ação de controle', 'error'); return; }
+  if (!selectedUCAType) { showToast('Selecione o tipo de UCA', 'error'); return; }
+  if (!hazardId) { showToast('Selecione um perigo', 'error'); return; }
+  if (!desc) { showToast('Descreva o cenário', 'error'); return; }
+
+  const action = stpaData.actions.find(a => a.id === actionId);
+  const hazard = stpaData.hazards.find(h => h.id === hazardId);
+
+  stpaData.ucas.push({
+    id: genId(),
+    actionId: actionId,
+    actionDesc: action ? action.desc : '',
+    controller: action ? action.controller : '',
+    type: parseInt(selectedUCAType),
+    hazardId: hazardId,
+    hazardDesc: hazard ? hazard.desc : '',
+    context: document.getElementById('stpa-uca-context').value,
+    desc
+  });
+  document.getElementById('stpa-uca-desc').value = '';
+  document.getElementById('stpa-uca-context').value = '';
+  document.querySelectorAll('#stpa-uca-type-selector .uca-type-option').forEach(o => o.classList.remove('selected'));
+  selectedUCAType = null;
+  renderUCAs();
+  updateSelects();
+  autoSave();
+  showToast('UCA adicionada');
+}
+
+function renderUCAs() {
+  const list = document.getElementById('stpa-ucas-list');
+  if (stpaData.ucas.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚠️</div><h4>Nenhuma UCA identificada</h4><p>Identifique ações de controle inseguras</p></div>`;
+    return;
+  }
+  const typeLabels = { 1: 'Não forneceu', 2: 'Incorreta', 3: 'Momento errado', 4: 'Tempo inadequado' };
+  const typeColors = { 1: 'warning', 2: 'info', 3: 'danger', 4: 'purple' };
+  list.innerHTML = stpaData.ucas.map(u => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">UCA: ${u.actionDesc}</div>
+        <button class="btn btn-danger" onclick="removeUCA('${u.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-${typeColors[u.type]}">Tipo ${u.type} - ${typeLabels[u.type]}</span>
+        <span class="tag tag-primary">🎯 ${u.controller}</span>
+        <span class="tag tag-danger">⚠️ ${u.hazardDesc}</span>
+      </div>
+      ${u.context ? `<div class="item-description"><strong>Contexto:</strong> ${u.context}</div>` : ''}
+      <div class="item-description">${u.desc}</div>
+    </div>
+  `).join('');
+}
+
+function removeUCA(id) {
+  if (!confirm('Remover esta UCA?')) return;
+  stpaData.ucas = stpaData.ucas.filter(u => u.id !== id);
+  renderUCAs();
+  updateSelects();
+  autoSave();
+}
+
+function addCausalFactor() {
+  const ucaId = document.getElementById('stpa-cf-uca').value;
+  const category = document.getElementById('stpa-cf-category').value;
+  const desc = document.getElementById('stpa-cf-desc').value.trim();
+  if (!ucaId) { showToast('Selecione uma UCA', 'error'); return; }
+  if (!desc) { showToast('Descreva o fator causal', 'error'); return; }
+
+  stpaData.causalFactors.push({ id: genId(), ucaId: ucaId, category, desc });
+  document.getElementById('stpa-cf-desc').value = '';
+  renderCFs();
+  updateSelects();
+  autoSave();
+  showToast('Fator causal adicionado');
+}
+
+function renderCFs() {
+  const list = document.getElementById('stpa-cf-list');
+  if (stpaData.causalFactors.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><h4>Nenhum fator causal</h4><p>Identifique por que as UCAs podem ocorrer</p></div>`;
+    return;
+  }
+  const catLabels = {
+    inadequado: 'Modelo Inadequado',
+    processo: 'Processo Inadequado',
+    comunicacao: 'Comunicação',
+    coordenacao: 'Coordenação',
+    dinamico: 'Mudanças Dinâmicas',
+    fator_humano: 'Fator Humano',
+    carga: 'Carga de Trabalho',
+    incentivos: 'Incentivos Conflitantes'
+  };
+  list.innerHTML = stpaData.causalFactors.map(cf => {
+    const uca = stpaData.ucas.find(u => u.id === cf.ucaId);
+    return `
+      <div class="item-card">
+        <div class="item-card-header">
+          <div class="item-title">${catLabels[cf.category] || cf.category}</div>
+          <button class="btn btn-danger" onclick="removeCF('${cf.id}')">🗑️</button>
+        </div>
+        <div class="item-meta">
+          <span class="tag tag-info">📎 UCA: ${uca ? uca.actionDesc.substring(0, 40) + '...' : 'N/A'}</span>
+        </div>
+        <div class="item-description">${cf.desc}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeCF(id) {
+  if (!confirm('Remover este fator causal?')) return;
+  stpaData.causalFactors = stpaData.causalFactors.filter(cf => cf.id !== id);
+  renderCFs();
+  updateSelects();
+  autoSave();
+}
+
+function addRequirement() {
+  const cfId = document.getElementById('stpa-req-cf').value;
+  const type = document.getElementById('stpa-req-type').value;
+  const desc = document.getElementById('stpa-req-desc').value.trim();
+  if (!cfId) { showToast('Selecione um fator causal', 'error'); return; }
+  if (!desc) { showToast('Descreva o requisito', 'error'); return; }
+
+  stpaData.requirements.push({ id: genId(), cfId: cfId, type, desc });
+  document.getElementById('stpa-req-desc').value = '';
+  renderReqs();
+  autoSave();
+  showToast('Requisito adicionado');
+}
+
+function renderReqs() {
+  const list = document.getElementById('stpa-req-list');
+  if (stpaData.requirements.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✅</div><h4>Nenhum requisito</h4><p>Defina requisitos de segurança para mitigar os fatores causais</p></div>`;
+    return;
+  }
+  const typeLabels = {
+    design: '🎨 Design',
+    operacional: '⚙️ Operacional',
+    treinamento: '🎓 Treinamento',
+    procedimento: '📋 Procedimento',
+    monitoramento: '📊 Monitoramento'
+  };
+  list.innerHTML = stpaData.requirements.map(req => {
+    const cf = stpaData.causalFactors.find(c => c.id === req.cfId);
+    return `
+      <div class="item-card">
+        <div class="item-card-header">
+          <div class="item-title">Requisito de Segurança</div>
+          <button class="btn btn-danger" onclick="removeReq('${req.id}')">🗑️</button>
+        </div>
+        <div class="item-meta">
+          <span class="tag tag-success">${typeLabels[req.type]}</span>
+          ${cf ? `<span class="tag tag-info">📎 Fator: ${cf.category}</span>` : ''}
+        </div>
+        <div class="item-description">${req.desc}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function removeReq(id) {
+  if (!confirm('Remover este requisito?')) return;
+  stpaData.requirements = stpaData.requirements.filter(r => r.id !== id);
+  renderReqs();
+  autoSave();
+}
+
+// ============ CAST FUNCTIONS ============
+function saveAccidentInfo() {
+  castData.accident = {
+    title: document.getElementById('cast-accident-title').value,
+    date: document.getElementById('cast-accident-date').value,
+    location: document.getElementById('cast-accident-location').value,
+    consequences: document.getElementById('cast-accident-consequences').value,
+    description: document.getElementById('cast-accident-desc').value,
+    hazards: document.getElementById('cast-accident-hazards').value
+  };
+  autoSave();
+  showToast('Informações do acidente salvas');
+}
+
+function addResponsibility() {
+  const actor = document.getElementById('cast-resp-actor').value.trim();
+  const desc = document.getElementById('cast-resp-desc').value.trim();
+  if (!actor || !desc) { showToast('Preencha todos os campos', 'error'); return; }
+
+  castData.responsibilities.push({
+    id: genId(),
+    actor,
+    level: document.getElementById('cast-resp-level').value,
+    desc
+  });
+  document.getElementById('cast-resp-actor').value = '';
+  document.getElementById('cast-resp-desc').value = '';
+  renderResp();
+  autoSave();
+  showToast('Responsabilidade adicionada');
+}
+
+function renderResp() {
+  const list = document.getElementById('cast-resp-list');
+  if (castData.responsibilities.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">👥</div><h4>Nenhuma responsabilidade</h4><p>Identifique os atores e suas responsabilidades</p></div>`;
+    return;
+  }
+  const levelLabels = { operacional: '👷 Operacional', gerencial: '💼 Gerencial', regulador: '📋 Regulador', executivo: '👔 Executivo' };
+  list.innerHTML = castData.responsibilities.map(r => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">${r.actor}</div>
+        <button class="btn btn-danger" onclick="removeResp('${r.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-primary">${levelLabels[r.level]}</span>
+      </div>
+      <div class="item-description">${r.desc}</div>
+    </div>
+  `).join('');
+}
+
+function removeResp(id) {
+  if (!confirm('Remover esta responsabilidade?')) return;
+  castData.responsibilities = castData.responsibilities.filter(r => r.id !== id);
+  renderResp();
+  autoSave();
+}
+
+function addCASTController() {
+  const name = document.getElementById('cast-controller-name').value.trim();
+  if (!name) { showToast('Informe o nome do controlador', 'error'); return; }
+
+  castData.controllers.push({
+    id: genId(),
+    name,
+    type: document.getElementById('cast-controller-type').value,
+    resp: document.getElementById('cast-controller-resp').value
+  });
+  document.getElementById('cast-controller-name').value = '';
+  document.getElementById('cast-controller-resp').value = '';
+  renderCASTControllers();
+  updateCASTSelects();
+  autoSave();
+  showToast('Controlador adicionado');
+}
+
+function renderCASTControllers() {
+  const list = document.getElementById('cast-controllers-list');
+  if (castData.controllers.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎯</div><h4>Nenhum controlador</h4><p>Adicione os controladores envolvidos no acidente</p></div>`;
+    return;
+  }
+  const typeLabels = { humano: '👤 Humano', software: '💻 Software', hardware: '⚙️ Hardware', organizacional: '🏢 Organizacional', regulador: '📋 Regulador' };
+  list.innerHTML = castData.controllers.map(c => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">${c.name}</div>
+        <button class="btn btn-danger" onclick="removeCASTController('${c.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-primary">${typeLabels[c.type]}</span>
+      </div>
+      ${c.resp ? `<div class="item-description">${c.resp}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function removeCASTController(id) {
+  if (!confirm('Remover este controlador?')) return;
+  castData.controllers = castData.controllers.filter(c => c.id !== id);
+  renderCASTControllers();
+  updateCASTSelects();
+  autoSave();
+}
+
+function addCASTAction() {
+  const controller = document.getElementById('cast-action-controller').value;
+  const desc = document.getElementById('cast-action-desc').value.trim();
+  if (!controller) { showToast('Selecione um controlador', 'error'); return; }
+  if (!desc) { showToast('Descreva a ação', 'error'); return; }
+
+  castData.actions.push({
+    id: genId(),
+    controller,
+    desc,
+    type: parseInt(document.getElementById('cast-action-type').value),
+    contrib: document.getElementById('cast-action-contrib').value,
+    evidence: document.getElementById('cast-action-evidence').value
+  });
+  document.getElementById('cast-action-desc').value = '';
+  document.getElementById('cast-action-evidence').value = '';
+  renderCASTActions();
+  autoSave();
+  showToast('Ação adicionada');
+}
+
+function renderCASTActions() {
+  const list = document.getElementById('cast-actions-list');
+  if (castData.actions.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">⚙️</div><h4>Nenhuma ação registrada</h4><p>Registre as ações (ou falhas) dos controladores durante o acidente</p></div>`;
+    return;
+  }
+  const typeLabels = { 1: 'Não forneceu', 2: 'Incorreta', 3: 'Momento errado', 4: 'Tempo inadequado' };
+  const contribLabels = { sim: '🔴 Direta', parcial: '🟡 Parcial', nao: '🟢 Não contribuiu' };
+  const contribColors = { sim: 'danger', parcial: 'warning', nao: 'success' };
+  list.innerHTML = castData.actions.map(a => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">${a.desc}</div>
+        <button class="btn btn-danger" onclick="removeCASTAction('${a.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-primary">🎯 ${a.controller}</span>
+        <span class="tag tag-info">Tipo ${a.type} - ${typeLabels[a.type]}</span>
+        <span class="tag tag-${contribColors[a.contrib]}">${contribLabels[a.contrib]}</span>
+      </div>
+      ${a.evidence ? `<div class="item-description"><strong>Evidência:</strong> ${a.evidence}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function removeCASTAction(id) {
+  if (!confirm('Remover esta ação?')) return;
+  castData.actions = castData.actions.filter(a => a.id !== id);
+  renderCASTActions();
+  autoSave();
+}
+
+function addAnalysis() {
+  const controller = document.getElementById('cast-analysis-controller').value;
+  const aspect = document.getElementById('cast-analysis-aspect').value;
+  const desc = document.getElementById('cast-analysis-desc').value.trim();
+  if (!controller) { showToast('Selecione um controlador', 'error'); return; }
+  if (!desc) { showToast('Descreva a análise', 'error'); return; }
+
+  castData.analysis.push({ id: genId(), controller, aspect, desc });
+  document.getElementById('cast-analysis-desc').value = '';
+  renderAnalysis();
+  autoSave();
+  showToast('Análise adicionada');
+}
+
+function renderAnalysis() {
+  const list = document.getElementById('cast-analysis-list');
+  if (castData.analysis.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><h4>Nenhuma análise</h4><p>Analise por que os controles falharam</p></div>`;
+    return;
+  }
+  const aspectLabels = {
+    informacao: '📡 Informação Inadequada',
+    modelo: '🧠 Modelo Inadequado',
+    incentivos: '💰 Incentivos Conflitantes',
+    carga: '⚡ Carga de Trabalho',
+    coordenacao: '🤝 Coordenação',
+    mudanca: '🔄 Mudanças',
+    cultura: '🏛️ Cultura de Segurança',
+    regulacao: '📋 Falha Regulatória'
+  };
+  list.innerHTML = castData.analysis.map(a => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">${aspectLabels[a.aspect]}</div>
+        <button class="btn btn-danger" onclick="removeAnalysis('${a.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-primary">🎯 ${a.controller}</span>
+      </div>
+      <div class="item-description">${a.desc}</div>
+    </div>
+  `).join('');
+}
+
+function removeAnalysis(id) {
+  if (!confirm('Remover esta análise?')) return;
+  castData.analysis = castData.analysis.filter(a => a.id !== id);
+  renderAnalysis();
+  autoSave();
+}
+
+function addRecommendation() {
+  const area = document.getElementById('cast-rec-area').value.trim();
+  const desc = document.getElementById('cast-rec-desc').value.trim();
+  const priority = document.getElementById('cast-rec-priority').value;
+  if (!area || !desc) { showToast('Preencha todos os campos', 'error'); return; }
+
+  castData.recommendations.push({ id: genId(), area, desc, priority });
+  document.getElementById('cast-rec-area').value = '';
+  document.getElementById('cast-rec-desc').value = '';
+  renderRecs();
+  autoSave();
+  showToast('Recomendação adicionada');
+}
+
+function renderRecs() {
+  const list = document.getElementById('cast-rec-list');
+  if (castData.recommendations.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">💡</div><h4>Nenhuma recomendação</h4><p>Defina recomendações para prevenir a recorrência</p></div>`;
+    return;
+  }
+  const priorityColors = { alta: 'danger', media: 'warning', baixa: 'success' };
+  const priorityLabels = { alta: '🔴 Alta', media: '🟡 Média', baixa: '🟢 Baixa' };
+  list.innerHTML = castData.recommendations.map(r => `
+    <div class="item-card">
+      <div class="item-card-header">
+        <div class="item-title">${r.area}</div>
+        <button class="btn btn-danger" onclick="removeRec('${r.id}')">🗑️</button>
+      </div>
+      <div class="item-meta">
+        <span class="tag tag-${priorityColors[r.priority]}">${priorityLabels[r.priority]}</span>
+      </div>
+      <div class="item-description">${r.desc}</div>
+    </div>
+  `).join('');
+}
+
+function removeRec(id) {
+  if (!confirm('Remover esta recomendação?')) return;
+  castData.recommendations = castData.recommendations.filter(r => r.id !== id);
+  renderRecs();
+  autoSave();
+}
+
+// ============ SELECTS UPDATE ============
+function updateSelects() {
+  const ctrlSelect = document.getElementById('stpa-action-controller');
+  ctrlSelect.innerHTML = '<option value="">Selecione...</option>' +
+    stpaData.controllers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+
+  const actionSelect = document.getElementById('stpa-uca-action');
+  actionSelect.innerHTML = '<option value="">Selecione...</option>' +
+    stpaData.actions.map(a => `<option value="${a.id}">[${a.controller}] ${a.desc}</option>`).join('');
+
+  const hazardSelect = document.getElementById('stpa-uca-hazard');
+  hazardSelect.innerHTML = '<option value="">Selecione...</option>' +
+    stpaData.hazards.map(h => `<option value="${h.id}">${h.desc}</option>`).join('');
+
+  const ucaSelect = document.getElementById('stpa-cf-uca');
+  ucaSelect.innerHTML = '<option value="">Selecione...</option>' +
+    stpaData.ucas.map(u => `<option value="${u.id}">Tipo ${u.type} - ${u.actionDesc}</option>`).join('');
+
+  const cfSelect = document.getElementById('stpa-req-cf');
+  cfSelect.innerHTML = '<option value="">Selecione...</option>' +
+    stpaData.causalFactors.map(cf => `<option value="${cf.id}">${cf.category}</option>`).join('');
+}
+
+function updateCASTSelects() {
+  const ctrlSelect = document.getElementById('cast-action-controller');
+  ctrlSelect.innerHTML = '<option value="">Selecione...</option>' +
+    castData.controllers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+
+  const analysisCtrlSelect = document.getElementById('cast-analysis-controller');
+  analysisCtrlSelect.innerHTML = '<option value="">Selecione...</option>' +
+    castData.controllers.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+}
+
+// ============ DIAGRAM ============
+function updateDiagram() {
+  const svg = document.getElementById('control-diagram-svg');
+  if (stpaData.controllers.length === 0 && stpaData.actions.length === 0) {
+    svg.innerHTML = '<text x="350" y="200" text-anchor="middle" fill="#64748b" font-size="14">Adicione controladores e ações para visualizar o diagrama</text>';
+    return;
+  }
+
+  let svgContent = '';
+  const controllers = stpaData.controllers;
+  const actions = stpaData.actions;
+  const processes = [...new Set(actions.map(a => a.controlled))];
+
+  const ctrlY = 80;
+  const procY = 280;
+  const ctrlSpacing = 700 / (controllers.length + 1);
+  const procSpacing = 700 / (processes.length + 1);
+
+  controllers.forEach((c, i) => {
+    const x = ctrlSpacing * (i + 1);
+    svgContent += `
+      <rect x="${x - 60}" y="${ctrlY}" width="120" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+      <text x="${x}" y="${ctrlY + 25}" text-anchor="middle" fill="#1e293b" font-weight="600" font-size="12">${c.name.substring(0, 18)}</text>
+      <text x="${x}" y="${ctrlY + 42}" text-anchor="middle" fill="#64748b" font-size="10">${c.type}</text>
+    `;
+  });
+
+  processes.forEach((p, i) => {
+    const x = procSpacing * (i + 1);
+    svgContent += `
+      <rect x="${x - 70}" y="${procY}" width="140" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+      <text x="${x}" y="${procY + 35}" text-anchor="middle" fill="#1e293b" font-weight="600" font-size="12">${p.substring(0, 20)}</text>
+    `;
+  });
+
+  actions.forEach(a => {
+    const ctrlIdx = controllers.findIndex(c => c.name === a.controller);
+    const procIdx = processes.indexOf(a.controlled);
+    if (ctrlIdx >= 0 && procIdx >= 0) {
+      const x1 = ctrlSpacing * (ctrlIdx + 1);
+      const y1 = ctrlY + 60;
+      const x2 = procSpacing * (procIdx + 1);
+      const y2 = procY;
+      svgContent += `
+        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
+        <text x="${(x1+x2)/2}" y="${(y1+y2)/2 - 5}" text-anchor="middle" fill="#6366f1" font-size="10" font-style="italic">${a.desc.substring(0, 20)}</text>
+      `;
+    }
+  });
+
+  svgContent = `
+    <defs>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L9,3 z" fill="#6366f1"/>
+      </marker>
+    </defs>
+    <text x="20" y="30" fill="#1e293b" font-weight="700" font-size="14">Controladores</text>
+    <text x="20" y="250" fill="#1e293b" font-weight="700" font-size="14">Processos Controlados</text>
+  ` + svgContent;
+
+  svg.innerHTML = svgContent;
+}
+
+// ============ DASHBOARD ============
+function updateDashboard() {
+  const stats = document.getElementById('dashboard-stats');
+  const totalSTPA = stpaData.hazards.length + stpaData.controllers.length + stpaData.actions.length +
+                    stpaData.ucas.length + stpaData.causalFactors.length + stpaData.requirements.length;
+  const totalCAST = castData.responsibilities.length + castData.controllers.length + castData.actions.length +
+                    castData.analysis.length + castData.recommendations.length;
+  const highPriorityRecs = castData.recommendations.filter(r => r.priority === 'alta').length;
+  const criticalHazards = stpaData.hazards.filter(h => h.severity >= 4).length;
+
+  stats.innerHTML = `
+    <div class="stat-card"><div class="stat-value">${totalSTPA}</div><div class="stat-label">Elementos STPA</div></div>
+    <div class="stat-card"><div class="stat-value">${totalCAST}</div><div class="stat-label">Elementos CAST</div></div>
+    <div class="stat-card"><div class="stat-value">${stpaData.ucas.length}</div><div class="stat-label">UCAs Identificadas</div></div>
+    <div class="stat-card"><div class="stat-value">${criticalHazards}</div><div class="stat-label">Perigos Críticos</div></div>
+    <div class="stat-card"><div class="stat-value">${highPriorityRecs}</div><div class="stat-label">Recomendações Urgentes</div></div>
+    <div class="stat-card"><div class="stat-value">${stpaData.requirements.length}</div><div class="stat-label">Requisitos de Segurança</div></div>
+  `;
+
+  const stpaSummary = document.getElementById('stpa-summary');
+  if (stpaData.system.name) {
+    stpaSummary.innerHTML = `
+      <div class="info-banner">
+        <div class="info-banner-icon">📋</div>
+        <div class="info-banner-content">
+          <strong>Sistema: ${stpaData.system.name}</strong>
+          <p>${stpaData.system.goal || 'Sem objetivo definido'}</p>
+        </div>
+      </div>
+      <div class="items-list">
+        <div class="item-card">
+          <div class="item-title">📊 Estatísticas</div>
+          <div class="item-description">
+            • ${stpaData.hazards.length} perigos identificados<br>
+            • ${stpaData.controllers.length} controladores mapeados<br>
+            • ${stpaData.actions.length} ações de controle<br>
+            • ${stpaData.ucas.length} UCAs identificadas<br>
+            • ${stpaData.causalFactors.length} fatores causais<br>
+            • ${stpaData.requirements.length} requisitos de segurança
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    stpaSummary.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><h4>Nenhuma análise STPA iniciada</h4><p>Vá para a aba STPA para começar ou carregue um exemplo</p></div>`;
+  }
+
+  const castSummary = document.getElementById('cast-summary');
+  if (castData.accident.title) {
+    castSummary.innerHTML = `
+      <div class="info-banner">
+        <div class="info-banner-icon">🔍</div>
+        <div class="info-banner-content">
+          <strong>Acidente: ${castData.accident.title}</strong>
+          <p>${castData.accident.date ? 'Data: ' + castData.accident.date : ''} ${castData.accident.location ? '| Local: ' + castData.accident.location : ''}</p>
+        </div>
+      </div>
+      <div class="items-list">
+        <div class="item-card">
+          <div class="item-title">📊 Estatísticas</div>
+          <div class="item-description">
+            • ${castData.responsibilities.length} responsabilidades mapeadas<br>
+            • ${castData.controllers.length} controladores envolvidos<br>
+            • ${castData.actions.length} ações analisadas<br>
+            • ${castData.analysis.length} análises de adequação<br>
+            • ${castData.recommendations.length} recomendações (${highPriorityRecs} de alta prioridade)
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    castSummary.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🔍</div><h4>Nenhuma análise CAST iniciada</h4><p>Vá para a aba CAST para começar ou carregue um exemplo</p></div>`;
+  }
+}
+
+// ============ SAVE/LOAD ============
+function autoSave() {
+  localStorage.setItem('stpaData', JSON.stringify(stpaData));
+  localStorage.setItem('castData', JSON.stringify(castData));
+  updateCounts();
+  updateSTPAProgress();
+  updateCASTProgress();
+}
+
+function saveSTPA() {
+  saveSystemInfo();
+  autoSave();
+  showToast('Análise STPA salva com sucesso!');
+}
+
+function saveCAST() {
+  saveAccidentInfo();
+  autoSave();
+  showToast('Análise CAST salva com sucesso!');
+}
+
+function updateSTPAProgress() {
+  let completed = 0;
+  if (stpaData.system.name) completed++;
+  if (stpaData.hazards.length > 0) completed++;
+  if (stpaData.controllers.length > 0 && stpaData.actions.length > 0) completed++;
+  if (stpaData.ucas.length > 0) completed++;
+  if (stpaData.causalFactors.length > 0) completed++;
+  if (stpaData.requirements.length > 0) completed++;
+  updateProgress('stpa', completed);
+}
+
+function updateCASTProgress() {
+  let completed = 0;
+  if (castData.accident.title && castData.accident.description) completed++;
+  if (castData.responsibilities.length > 0) completed++;
+  if (castData.controllers.length > 0 && castData.actions.length > 0) completed++;
+  if (castData.analysis.length > 0) completed++;
+  if (castData.recommendations.length > 0) completed++;
+  updateProgress('cast', completed);
+}
+
+// ============ EXPORT ============
+function exportSTPA(format) {
+  if (format === 'json') {
+    downloadFile(JSON.stringify(stpaData, null, 2), `stpa-${Date.now()}.json`, 'application/json');
+    showToast('STPA exportado como JSON');
+  } else if (format === 'html') {
+    downloadFile(generateSTPAReport(), `stpa-relatorio-${Date.now()}.html`, 'text/html');
+    showToast('Relatório STPA exportado');
+  }
+}
+
+function exportCAST(format) {
+  if (format === 'json') {
+    downloadFile(JSON.stringify(castData, null, 2), `cast-${Date.now()}.json`, 'application/json');
+    showToast('CAST exportado como JSON');
+  } else if (format === 'html') {
+    downloadFile(generateCASTReport(), `cast-relatorio-${Date.now()}.html`, 'text/html');
+    showToast('Relatório CAST exportado');
+  }
+}
+
+function downloadFile(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function generateSTPAReport() {
+  const sevLabels = ['', 'Desprezível', 'Menor', 'Moderada', 'Crítica', 'Catastrófica'];
+  const typeLabels = { 1: 'Não forneceu ação necessária', 2: 'Forneceu ação incorreta', 3: 'Forneceu no momento errado', 4: 'Forneceu por tempo inadequado' };
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório STPA</title>
+<style>body{font-family:Arial;max-width:900px;margin:40px auto;padding:20px}h1{color:#6366f1;border-bottom:3px solid #6366f1;padding-bottom:10px}h2{color:#4f46e5;margin-top:30px;border-left:4px solid #6366f1;padding-left:10px}.info-box{background:#f1f5f9;padding:15px;border-radius:8px;margin:15px 0}table{width:100%;border-collapse:collapse;margin:15px 0}th,td{border:1px solid #e2e8f0;padding:10px;text-align:left}th{background:#6366f1;color:white}</style>
+</head><body><h1>📋 Relatório STPA</h1><p><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
+<h2>1. Sistema</h2><div class="info-box"><p><strong>Nome:</strong> ${stpaData.system.name}</p><p><strong>Objetivo:</strong> ${stpaData.system.goal}</p><p><strong>Limites:</strong> ${stpaData.system.boundary}</p></div>
+<h2>2. Perigos (${stpaData.hazards.length})</h2>${stpaData.hazards.length > 0 ? `<table><tr><th>#</th><th>Descrição</th><th>Severidade</th></tr>${stpaData.hazards.map((h,i)=>`<tr><td>${i+1}</td><td>${h.desc}</td><td>${h.severity}/5 - ${sevLabels[h.severity]}</td></tr>`).join('')}</table>` : '<p>Nenhum.</p>'}
+<h2>3. Controladores (${stpaData.controllers.length})</h2>${stpaData.controllers.map(c=>`<div class="info-box"><strong>${c.name}</strong> (${c.type})<br>${c.resp||''}</div>`).join('')}
+<h2>4. UCAs (${stpaData.ucas.length})</h2>${stpaData.ucas.length > 0 ? `<table><tr><th>Ação</th><th>Tipo</th><th>Perigo</th><th>Descrição</th></tr>${stpaData.ucas.map(u=>`<tr><td>${u.actionDesc}</td><td>Tipo ${u.type}</td><td>${u.hazardDesc}</td><td>${u.desc}</td></tr>`).join('')}</table>` : '<p>Nenhuma.</p>'}
+<h2>5. Fatores Causais (${stpaData.causalFactors.length})</h2>${stpaData.causalFactors.map(cf=>{const uca=stpaData.ucas.find(u=>u.id===cf.ucaId);return `<div class="info-box"><strong>${cf.category}</strong><br>UCA: ${uca?uca.actionDesc:'N/A'}<br>${cf.desc}</div>`}).join('')}
+<h2>6. Requisitos (${stpaData.requirements.length})</h2>${stpaData.requirements.map(r=>`<div class="info-box"><strong>${r.type}</strong><br>${r.desc}</div>`).join('')}
+</body></html>`;
+}
+
+function generateCASTReport() {
+  const typeLabels = { 1: 'Não forneceu', 2: 'Incorreta', 3: 'Momento errado', 4: 'Tempo inadequado' };
+  const aspectLabels = { informacao: 'Informação Inadequada', modelo: 'Modelo Inadequado', incentivos: 'Incentivos Conflitantes', carga: 'Carga de Trabalho', coordenacao: 'Coordenação', mudanca: 'Mudanças', cultura: 'Cultura de Segurança', regulacao: 'Falha Regulatória' };
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório CAST</title>
+<style>body{font-family:Arial;max-width:900px;margin:40px auto;padding:20px}h1{color:#ec4899;border-bottom:3px solid #ec4899;padding-bottom:10px}h2{color:#be185d;margin-top:30px;border-left:4px solid #ec4899;padding-left:10px}.info-box{background:#fdf2f8;padding:15px;border-radius:8px;margin:15px 0}.alert-box{background:#fee2e2;padding:15px;border-radius:8px;margin:15px 0;border-left:4px solid #ef4444}table{width:100%;border-collapse:collapse;margin:15px 0}th,td{border:1px solid #e2e8f0;padding:10px;text-align:left}th{background:#ec4899;color:white}</style>
+</head><body><h1>🔍 Relatório CAST</h1><p><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
+<h2>1. Acidente</h2><div class="alert-box"><p><strong>Título:</strong> ${castData.accident.title}</p><p><strong>Data:</strong> ${castData.accident.date}</p><p><strong>Local:</strong> ${castData.accident.location}</p><p><strong>Consequências:</strong> ${castData.accident.consequences}</p></div>
+<div class="info-box"><strong>Descrição:</strong><p>${castData.accident.description}</p></div>
+<h2>2. Responsabilidades (${castData.responsibilities.length})</h2>${castData.responsibilities.map(r=>`<div class="info-box"><strong>${r.actor}</strong> (${r.level})<br>${r.desc}</div>`).join('')}
+<h2>3. Controladores (${castData.controllers.length})</h2>${castData.controllers.map(c=>`<div class="info-box"><strong>${c.name}</strong> (${c.type})<br>${c.resp||''}</div>`).join('')}
+<h2>4. Ações (${castData.actions.length})</h2>${castData.actions.length > 0 ? `<table><tr><th>Controlador</th><th>Ação</th><th>Tipo</th><th>Contribuição</th></tr>${castData.actions.map(a=>`<tr><td>${a.controller}</td><td>${a.desc}</td><td>Tipo ${a.type}</td><td>${a.contrib}</td></tr>`).join('')}</table>` : '<p>Nenhuma.</p>'}
+<h2>5. Análises (${castData.analysis.length})</h2>${castData.analysis.map(a=>`<div class="info-box"><strong>${aspectLabels[a.aspect]}</strong><br>Controlador: ${a.controller}<br>${a.desc}</div>`).join('')}
+<h2>6. Recomendações (${castData.recommendations.length})</h2>${castData.recommendations.length > 0 ? `<table><tr><th>Área</th><th>Prioridade</th><th>Recomendação</th></tr>${castData.recommendations.map(r=>`<tr><td>${r.area}</td><td>${r.priority.toUpperCase()}</td><td>${r.desc}</td></tr>`).join('')}</table>` : '<p>Nenhuma.</p>'}
+</body></html>`;
+}
+
+// ============ INIT ============
+function loadSavedData() {
+  console.log('🚀 Inicializando STAMP Analyzer...');
+
+  const savedSTPA = localStorage.getItem('stpaData');
+  if (savedSTPA) {
+    try {
+      stpaData = JSON.parse(savedSTPA);
+      document.getElementById('stpa-system-name').value = stpaData.system.name || '';
+      document.getElementById('stpa-system-goal').value = stpaData.system.goal || '';
+      document.getElementById('stpa-system-boundary').value = stpaData.system.boundary || '';
+      console.log('✅ Dados STPA carregados do localStorage');
+    } catch (e) {
+      console.error('❌ Erro ao carregar STPA:', e);
+    }
+  }
+
+  const savedCAST = localStorage.getItem('castData');
+  if (savedCAST) {
+    try {
+      castData = JSON.parse(savedCAST);
+      document.getElementById('cast-accident-title').value = castData.accident.title || '';
+      document.getElementById('cast-accident-date').value = castData.accident.date || '';
+      document.getElementById('cast-accident-location').value = castData.accident.location || '';
+      document.getElementById('cast-accident-consequences').value = castData.accident.consequences || '';
+      document.getElementById('cast-accident-desc').value = castData.accident.description || '';
+      document.getElementById('cast-accident-hazards').value = castData.accident.hazards || '';
+      console.log('✅ Dados CAST carregados do localStorage');
+    } catch (e) {
+      console.error('❌ Erro ao carregar CAST:', e);
+    }
+  }
+
+  renderHazards();
+  renderControllers();
+  renderActions();
+  renderUCAs();
+  renderCFs();
+  renderReqs();
+  renderResp();
+  renderCASTControllers();
+  renderCASTActions();
+  renderAnalysis();
+  renderRecs();
+  updateSelects();
+  updateCASTSelects();
+  updateDiagram();
+  updateCounts();
+  updateSTPAProgress();
+  updateCASTProgress();
+
+  console.log('✅ STAMP Analyzer inicializado com sucesso!');
+  console.log('📚 Exemplos disponíveis:', Object.keys(EXAMPLES_DB).join(', '));
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadSavedData();
+
+  // Adiciona event listeners nos modais
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('active');
+    });
+  });
+});
+</script>
+
+</body>
+</html>
