@@ -524,7 +524,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
 }
 
 .diagram-title { font-weight: 700; color: var(--dark); margin-bottom: 15px; text-align: center; font-size: 1.05em; }
-.diagram-svg { width: 100%; max-width: 700px; margin: 0 auto; display: block; }
+.diagram-svg { width: 100%; max-width: 900px; margin: 0 auto; display: block; }
 
 @media (max-width: 768px) {
   .app-container { padding: 10px; }
@@ -2635,64 +2635,63 @@ function updateCASTSelects() {
 // ============ DIAGRAM ============
 function updateDiagram() {
   const svg = document.getElementById('control-diagram-svg');
-  if (stpaData.controllers.length === 0 && stpaData.actions.length === 0) {
-    svg.innerHTML = '<text x="350" y="200" text-anchor="middle" fill="#64748b" font-size="14">Adicione controladores e ações para visualizar o diagrama</text>';
+  const { controllers, actions } = stpaData;
+  if (!controllers.length && !actions.length) {
+    svg.setAttribute('viewBox', '0 0 900 200');
+    svg.innerHTML = '<text x="450" y="100" text-anchor="middle" fill="#64748b" font-size="14">Adicione controladores e ações para visualizar o diagrama</text>';
     return;
   }
 
-  let svgContent = '';
-  const controllers = stpaData.controllers;
-  const actions = stpaData.actions;
-  const processes = [...new Set(actions.map(a => a.controlled))];
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  // quebra o texto em linhas, sem cortar o conteúdo
+  const quebrar = (texto, max) => String(texto).split(/\s+/).reduce((l, p) => {
+    const u = l[l.length - 1];
+    if (u && (u + ' ' + p).length <= max) l[l.length - 1] = u + ' ' + p;
+    else l.push(...(p.match(new RegExp('.{1,' + max + '}', 'g')) || []));
+    return l;
+  }, []);
+  const texto = (linhas, x, yMeio, tam, cor, peso = 400) => linhas.map((l, i) =>
+    `<text x="${x}" y="${yMeio - (linhas.length - 1) * (tam + 3) / 2 + i * (tam + 3) + tam / 3}" text-anchor="middle" font-size="${tam}" font-weight="${peso}" fill="${cor}">${esc(l)}</text>`).join('');
+  const caixa = (x, y, w, h, fundo, borda) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fundo}" stroke="${borda}" stroke-width="2"/>`;
 
-  const ctrlY = 80;
-  const procY = 280;
-  const ctrlSpacing = 700 / (controllers.length + 1);
-  const procSpacing = 700 / (processes.length + 1);
+  // liga "Interface HMI" a "Interface HMI (Alertas)"
+  const dono = nome => (controllers.find(c => c.name === nome) || controllers.find(c => c.name.startsWith(nome)) || { name: nome }).name;
+  const nomes = [...new Set([...controllers.map(c => c.name), ...actions.map(a => dono(a.controller))])];
 
-  controllers.forEach((c, i) => {
-    const x = ctrlSpacing * (i + 1);
-    svgContent += `
-      <rect x="${x - 60}" y="${ctrlY}" width="120" height="60" rx="8" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
-      <text x="${x}" y="${ctrlY + 25}" text-anchor="middle" fill="#1e293b" font-weight="600" font-size="12">${c.name.substring(0, 18)}</text>
-      <text x="${x}" y="${ctrlY + 42}" text-anchor="middle" fill="#64748b" font-size="10">${c.type}</text>
-    `;
+  let y = 40;
+  let out = '<defs><marker id="seta" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 z" fill="#6366f1"/></marker></defs>';
+  out += texto(['Controlador'], 115, 15, 13, '#1e293b', 700) + texto(['Ação de controle'], 450, 15, 13, '#1e293b', 700) + texto(['Processo controlado'], 785, 15, 13, '#1e293b', 700);
+
+  nomes.forEach(nome => {
+    const linhas = actions.filter(a => dono(a.controller) === nome).map(a => {
+      const acao = quebrar(a.desc, 52), alvo = quebrar(a.controlled, 26);
+      return { acao, alvo, h: Math.max(56, acao.length * 15 + 26, alvo.length * 15 + 20) };
+    });
+    const c = controllers.find(x => x.name === nome);
+    const titulo = quebrar(nome, 24);
+    const hMin = titulo.length * 16 + 34;
+    const soma = linhas.reduce((t, l) => t + l.h + 8, -8);
+    const h = Math.max(hMin, soma, 56);
+
+    out += caixa(20, y, 190, h, '#eef2ff', '#6366f1') + texto(titulo, 115, y + h / 2 - (c ? 8 : 0), 13, '#1e293b', 600);
+    if (c) out += texto([c.type], 115, y + h / 2 + titulo.length * 8 + 4, 11, '#64748b');
+
+    let ya = y;
+    linhas.forEach(l => {
+      // se houver uma só ação, ela ocupa toda a altura do controlador
+      const alt = linhas.length === 1 ? h : l.h;
+      const meio = ya + alt / 2;
+      const base = meio + l.acao.length * 7 + 2;
+      out += `<line x1="210" y1="${base}" x2="690" y2="${base}" stroke="#6366f1" stroke-width="1.5" marker-end="url(#seta)"/>`;
+      out += texto(l.acao, 450, meio - 5, 12, '#4338ca');
+      out += caixa(690, ya, 190, alt, '#fef3c7', '#f59e0b') + texto(l.alvo, 785, meio, 12, '#1e293b', 600);
+      ya += alt + 8;
+    });
+    y += h + 22;
   });
 
-  processes.forEach((p, i) => {
-    const x = procSpacing * (i + 1);
-    svgContent += `
-      <rect x="${x - 70}" y="${procY}" width="140" height="60" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
-      <text x="${x}" y="${procY + 35}" text-anchor="middle" fill="#1e293b" font-weight="600" font-size="12">${p.substring(0, 20)}</text>
-    `;
-  });
-
-  actions.forEach(a => {
-    const ctrlIdx = controllers.findIndex(c => c.name === a.controller);
-    const procIdx = processes.indexOf(a.controlled);
-    if (ctrlIdx >= 0 && procIdx >= 0) {
-      const x1 = ctrlSpacing * (ctrlIdx + 1);
-      const y1 = ctrlY + 60;
-      const x2 = procSpacing * (procIdx + 1);
-      const y2 = procY;
-      svgContent += `
-        <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#6366f1" stroke-width="2" marker-end="url(#arrow)"/>
-        <text x="${(x1+x2)/2}" y="${(y1+y2)/2 - 5}" text-anchor="middle" fill="#6366f1" font-size="10" font-style="italic">${a.desc.substring(0, 20)}</text>
-      `;
-    }
-  });
-
-  svgContent = `
-    <defs>
-      <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
-        <path d="M0,0 L0,6 L9,3 z" fill="#6366f1"/>
-      </marker>
-    </defs>
-    <text x="20" y="30" fill="#1e293b" font-weight="700" font-size="14">Controladores</text>
-    <text x="20" y="250" fill="#1e293b" font-weight="700" font-size="14">Processos Controlados</text>
-  ` + svgContent;
-
-  svg.innerHTML = svgContent;
+  svg.setAttribute('viewBox', `0 0 900 ${y}`);
+  svg.innerHTML = out;
 }
 
 // ============ DASHBOARD ============
