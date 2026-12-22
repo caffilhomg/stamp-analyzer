@@ -849,6 +849,9 @@ textarea.form-control { resize: vertical; min-height: 80px; }
           <button class="btn btn-outline" onclick="saveSTPA()">💾 Salvar</button>
           <button class="btn btn-info" onclick="exportSTPA('json')">📥 Exportar JSON</button>
           <button class="btn btn-success" onclick="exportSTPA('html')">📄 Exportar Relatório HTML</button>
+          <button class="btn btn-outline" onclick="exportar('STPA','pdf')">📕 PDF</button>
+          <button class="btn btn-outline" onclick="exportar('STPA','docx')">📝 DOCX</button>
+          <button class="btn btn-outline" onclick="exportar('STPA','xlsx')">📊 Excel</button>
         </div>
       </div>
     </div>
@@ -1093,6 +1096,9 @@ textarea.form-control { resize: vertical; min-height: 80px; }
           <button class="btn btn-outline" onclick="saveCAST()">💾 Salvar</button>
           <button class="btn btn-info" onclick="exportCAST('json')">📥 Exportar JSON</button>
           <button class="btn btn-success" onclick="exportCAST('html')">📄 Exportar Relatório HTML</button>
+          <button class="btn btn-outline" onclick="exportar('CAST','pdf')">📕 PDF</button>
+          <button class="btn btn-outline" onclick="exportar('CAST','docx')">📝 DOCX</button>
+          <button class="btn btn-outline" onclick="exportar('CAST','xlsx')">📊 Excel</button>
         </div>
       </div>
     </div>
@@ -2935,5 +2941,84 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+<script>
+// ============ EXPORTAÇÃO PDF / DOCX / XLSX ============
+function secoes(tipo) {
+  const d = tipo === 'STPA' ? stpaData : castData;
+  const ref = (lista, id) => (lista.find(x => x.id === id) || {}).desc || '';
+  const falha = { 1: 'Não fornecer ação necessária', 2: 'Fornecer ação incorreta', 3: 'Momento errado', 4: 'Tempo inadequado' };
+  const sec = (nome, cab, lista, f) => ({ nome, cab: ['Nº', ...cab], linhas: lista.map((x, i) => [i + 1, ...f(x)].map(v => String(v ?? ''))) });
+  const campos = (nome, obj, rotulos) => ({ nome, cab: ['Campo', 'Conteúdo'], linhas: Object.entries(rotulos).map(([k, r]) => [r, String(obj[k] ?? '')]) });
+  const controladores = sec('Controladores', ['Nome', 'Tipo', 'Responsabilidades'], d.controllers, c => [c.name, c.type, c.resp]);
+  if (tipo === 'STPA') return [
+    campos('Sistema', d.system, { name: 'Nome', goal: 'Objetivo', boundary: 'Limites' }),
+    sec('Perigos', ['Perigo', 'Severidade (1-5)'], d.hazards, h => [h.desc, h.severity]),
+    controladores,
+    sec('Ações de Controle', ['Controlador', 'Ação', 'Processo controlado'], d.actions, a => [a.controller, a.desc, a.controlled]),
+    sec('UCAs', ['Ação', 'Tipo', 'Contexto', 'Perigo', 'Cenário'], d.ucas, u => [ref(d.actions, u.actionId), falha[u.type], u.context, ref(d.hazards, u.hazardId), u.desc]),
+    sec('Fatores Causais', ['UCA', 'Categoria', 'Fator causal'], d.causalFactors, c => [ref(d.ucas, c.ucaId), c.category, c.desc]),
+    sec('Requisitos', ['Fator causal', 'Tipo', 'Requisito'], d.requirements, r => [ref(d.causalFactors, r.cfId), r.type, r.desc])
+  ];
+  return [
+    campos('Acidente', d.accident, { title: 'Título', date: 'Data', location: 'Local', consequences: 'Consequências', description: 'Descrição', hazards: 'Perigos' }),
+    sec('Responsabilidades', ['Ator', 'Nível', 'Responsabilidade'], d.responsibilities, r => [r.actor, r.level, r.desc]),
+    controladores,
+    sec('Ações no Acidente', ['Controlador', 'Ação', 'Falha', 'Contribuiu', 'Evidência'], d.actions, a => [a.controller, a.desc, falha[a.type], a.contrib, a.evidence]),
+    sec('Análise dos Controles', ['Controlador', 'Aspecto', 'Descrição'], d.analysis, a => [a.controller, a.aspect, a.desc]),
+    sec('Recomendações', ['Área', 'Prioridade', 'Recomendação'], d.recommendations, r => [r.area, r.priority, r.desc])
+  ];
+}
+
+async function exportar(tipo, formato) {
+  const titulo = 'Relatório ' + tipo;
+  const arquivo = `${tipo.toLowerCase()}-relatorio-${Date.now()}.${formato}`;
+  const dados = secoes(tipo);
+  try {
+    if (formato === 'xlsx') {
+      const wb = XLSX.utils.book_new();
+      dados.forEach(s => {
+        const ws = XLSX.utils.aoa_to_sheet([s.cab, ...s.linhas]);
+        ws['!cols'] = s.cab.map((c, i) => ({ wch: i === 0 ? 14 : 45 }));
+        XLSX.utils.book_append_sheet(wb, ws, s.nome.slice(0, 31));
+      });
+      XLSX.writeFile(wb, arquivo);
+    } else if (formato === 'pdf') {
+      // a fonte padrão do PDF não tem estes símbolos
+      const limpa = t => t.replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/→/g, '->');
+      const pdf = new jspdf.jsPDF({ orientation: 'landscape' });
+      pdf.setFontSize(18);
+      pdf.text(titulo, 14, 16);
+      let y = 26;
+      dados.forEach(s => {
+        if (y > 175) { pdf.addPage(); y = 16; }
+        pdf.setFontSize(13);
+        pdf.text(s.nome, 14, y);
+        pdf.autoTable({ startY: y + 3, head: [s.cab], body: s.linhas.map(l => l.map(limpa)), styles: { fontSize: 8 }, headStyles: { fillColor: [79, 70, 229] } });
+        y = pdf.lastAutoTable.finalY + 12;
+      });
+      pdf.save(arquivo);
+    } else {
+      const { Document, Packer, Paragraph, Table, TableRow, TableCell, HeadingLevel, WidthType, PageOrientation } = docx;
+      const filhos = [new Paragraph({ text: titulo, heading: HeadingLevel.TITLE })];
+      dados.forEach(s => {
+        const larguras = s.cab.map((c, i) => i === 0 ? 1400 : Math.floor(12500 / (s.cab.length - 1)));
+        const linha = (l, cabecalho) => new TableRow({ tableHeader: cabecalho, children: l.map((v, i) => new TableCell({ width: { size: larguras[i], type: WidthType.DXA }, children: [new Paragraph(v)] })) });
+        filhos.push(new Paragraph({ text: s.nome, heading: HeadingLevel.HEADING_1 }));
+        filhos.push(new Table({ columnWidths: larguras, rows: [linha(s.cab, true), ...s.linhas.map(l => linha(l, false))] }));
+      });
+      const doc = new Document({ sections: [{ properties: { page: { size: { width: 11906, height: 16838, orientation: PageOrientation.LANDSCAPE } } }, children: filhos }] });
+      downloadFile(await Packer.toBlob(doc), arquivo, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+    }
+    showToast(titulo + ' exportado em ' + formato.toUpperCase());
+  } catch (e) {
+    console.error(e);
+    showToast('Erro ao gerar o arquivo. Verifique a internet e tente de novo.', 'error');
+  }
+}
+</script>
 </body>
 </html>
