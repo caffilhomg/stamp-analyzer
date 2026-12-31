@@ -546,12 +546,16 @@ textarea.form-control { resize: vertical; min-height: 80px; }
       <div class="logo-icon">🛡️</div>
       <div class="logo-text">
         <h1>STAMP Analyzer</h1>
-        <p>Ferramenta para Análise STPA e CAST baseada no modelo STAMP</p>
+        <p>Ferramenta para Análise STPA e CAST baseada no modelo STAMP <a href="leia-mais-stamp.html" target="_blank" style="color:#4f46e5;font-weight:600">Leia mais sobre o STAMP</a></p>
       </div>
     </div>
     <div class="header-actions">
       <button class="btn btn-warning" onclick="showExamplesModal()">📚 Carregar Exemplo</button>
       <button class="btn btn-outline" onclick="window.open('ajuda.html', '_blank')">❓ Ajuda</button>
+      <button class="btn btn-outline" onclick="window.open('tutorial.html', '_blank')">📘 Tutorial de uso</button>
+      <button class="btn btn-outline" onclick="window.open('sobre-stamp.html', '_blank')">📖 Sobre o STAMP</button>
+      <button class="btn btn-outline" onclick="window.open('leia-mais-stpa.html', '_blank')">📖 Sobre o STPA</button>
+      <button class="btn btn-outline" onclick="window.open('leia-mais-cast.html', '_blank')">📖 Sobre o CAST</button>
       <button class="btn btn-outline" onclick="resetAll()">🗑️ Limpar Tudo</button>
     </div>
   </div>
@@ -575,7 +579,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
     <div id="stpa-panel" class="tab-panel active">
       <div class="panel-header">
         <h2>📋 STPA - Systems-Theoretic Process Analysis</h2>
-        <p>Análise proativa de perigos durante a fase de design para prevenir acidentes</p>
+        <p>Análise proativa de perigos durante a fase de design para prevenir acidentes <a href="leia-mais-stpa.html" target="_blank" style="color:#4f46e5;font-weight:600">Leia mais sobre o STPA</a></p>
         <div class="progress-bar">
           <div class="progress-step" data-step="1"></div>
           <div class="progress-step" data-step="2"></div>
@@ -859,7 +863,7 @@ textarea.form-control { resize: vertical; min-height: 80px; }
     <div id="cast-panel" class="tab-panel">
       <div class="panel-header">
         <h2>🔍 CAST - Causal Analysis based on STAMP</h2>
-        <p>Análise reativa para investigação de acidentes e identificação de falhas sistêmicas</p>
+        <p>Análise reativa para investigação de acidentes e identificação de falhas sistêmicas <a href="leia-mais-cast.html" target="_blank" style="color:#4f46e5;font-weight:600">Leia mais sobre o CAST</a></p>
         <div class="progress-bar">
           <div class="progress-step" data-step="1"></div>
           <div class="progress-step" data-step="2"></div>
@@ -1134,6 +1138,9 @@ textarea.form-control { resize: vertical; min-height: 80px; }
     </div>
   </div>
 </div>
+
+<style>.contato{text-align:center;color:#fff;padding:10px 20px 30px}.contato a{color:#fff;font-weight:600}</style>
+<footer class="contato">Contato: <a href="mailto:carlosaffilho@protonmail.com">carlosaffilho@protonmail.com</a></footer>
 
 <!-- Help Modal -->
 <div class="modal-overlay" id="help-modal">

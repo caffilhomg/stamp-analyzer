@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sobre o STPA - STAMP Analyzer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2) fixed;color:#1e293b;line-height:1.65;padding:20px}
+main,header,nav{max-width:860px;margin:0 auto 20px;background:#fff;border-radius:16px;padding:28px 36px}
+h1{font-size:1.7rem}
+h2{font-size:1.35rem;color:#4f46e5;margin:36px 0 10px;padding-top:20px;border-top:2px solid #e2e8f0}
+section:first-child h2{margin-top:0;padding-top:0;border:0}
+h3{font-size:1.05rem;margin:22px 0 6px}
+p{margin:8px 0}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+a{color:#4f46e5}
+nav ul{columns:2;list-style:none;padding:0}
+b.btn{border:1px solid #c7d2fe;background:#eef2ff;border-radius:6px;padding:1px 7px;font-weight:600;font-size:.9em}
+.nota{background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:12px 16px;margin:14px 0}
+.voltar{display:inline-block;margin-top:12px;background:#4f46e5;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600}
+@media(max-width:640px){body{padding:10px}main,header,nav{padding:20px}nav ul{columns:1}}
+</style>
+</head>
+<body>
+<header><h1>Sobre o STPA</h1><p>System-Theoretic Process Analysis: análise de perigos antes que o acidente aconteça.</p><a class="voltar" href="index.html">Abrir o aplicativo</a></header>
+<main><section><h2>Quando usar</h2><p>Desde o início do projeto, quando mudar o design ainda é barato. Também serve para revisar sistemas em operação.</p><h2>Os quatro passos do método</h2><ol><li><strong>Definir o propósito:</strong> as perdas a evitar (vidas, patrimônio, missão), os perigos e as restrições do sistema.</li><li><strong>Modelar a estrutura de controle:</strong> quem controla o quê e qual feedback recebe.</li><li><strong>Identificar ações de controle inseguras:</strong> não fornecer; fornecer e causar perigo; fornecer cedo, tarde ou fora de ordem; parar cedo demais ou aplicar por tempo demais.</li><li><strong>Identificar cenários de perda:</strong> por que cada ação insegura ocorreria, ou por que uma ação correta não seria executada.</li></ol><h2>Como aparece no aplicativo</h2><p>O primeiro passo corresponde às etapas 1 e 2; o segundo, à etapa 3; o terceiro, à etapa 4; o quarto, à etapa 5. A etapa 6 transforma os resultados em requisitos. O aplicativo não tem campos próprios para perdas nem restrições: você pode registrar as perdas no objetivo do sistema.</p><h2>Dicas</h2><ul><li>Escreva perigos como estados do sistema, não como falhas de peças.</li><li>Em cada UCA, informe o contexto que a torna perigosa.</li><li>Evite requisitos vagos como “o operador deve ter atenção”.</li></ul><h2>STPA e análise tradicional</h2><p>O STPA parte do STAMP: em vez de começar pelas falhas de componentes, examina como as ações de controle podem levar a perdas. É um processo iterativo, depende de documentação e rastreabilidade e pode ser usado em várias fases do desenvolvimento. Também pode complementar FMEA e FTA.</p><h2>Para aprofundar</h2><p><em>STPA Handbook</em>, de Leveson e Thomas (2018), gratuito na <a href="https://psas.mit.edu/handbooks">página de manuais do MIT</a>.</p><h3>Referências complementares</h3><ul><li>UL Solutions (2024). <a href="https://ul.com/sis/blog/introduction-to-stamp-stpa-and-cast">Introduction to STAMP, STPA and CAST</a>.</li><li>Leveson, N. <a href="https://direct.mit.edu/books/oa-monograph/2908/Engineering-a-Safer-WorldSystems-Thinking-Applied"><em>Engineering a Safer World</em></a>. MIT Press (acesso aberto).</li></ul></section></main>
+<nav><p><a href="leia-mais-stamp.html">Leia mais sobre o STAMP</a> | <a href="leia-mais-cast.html">Leia mais sobre o CAST</a> | <a href="tutorial.html">Tutorial de uso</a></p></nav>
+</body>
+</html>

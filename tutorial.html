@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial de uso - STAMP Analyzer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.0/index.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Inter,system-ui,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2) fixed;color:#1e293b;line-height:1.65;padding:20px}
+main,header,nav{max-width:860px;margin:0 auto 20px;background:#fff;border-radius:16px;padding:28px 36px}
+h1{font-size:1.7rem}
+h2{font-size:1.35rem;color:#4f46e5;margin:36px 0 10px;padding-top:20px;border-top:2px solid #e2e8f0}
+section:first-child h2{margin-top:0;padding-top:0;border:0}
+h3{font-size:1.05rem;margin:22px 0 6px}
+p{margin:8px 0}
+ol,ul{padding-left:22px;margin:8px 0}
+li{margin:5px 0}
+a{color:#4f46e5}
+nav ul{columns:2;list-style:none;padding:0}
+b.btn{border:1px solid #c7d2fe;background:#eef2ff;border-radius:6px;padding:1px 7px;font-weight:600;font-size:.9em}
+.nota{background:#fef3c7;border-left:4px solid #f59e0b;border-radius:8px;padding:12px 16px;margin:14px 0}
+.voltar{display:inline-block;margin-top:12px;background:#4f46e5;color:#fff;padding:9px 18px;border-radius:8px;text-decoration:none;font-weight:600}
+@media(max-width:640px){body{padding:10px}main,header,nav{padding:20px}nav ul{columns:1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Tutorial de uso do STAMP Analyzer</h1>
+  <p>Como usar cada parte do aplicativo, na ordem em que você vai precisar. Para entender a teoria, consulte a <a href="ajuda.html">página de Ajuda</a>.</p>
+  <a class="voltar" href="index.html">Abrir o aplicativo</a>
+</header>
+
+<nav aria-label="Sumário">
+  <ul>
+    <li><a href="#inicio">Primeiros passos</a></li>
+    <li><a href="#stpa">Análise STPA (6 etapas)</a></li>
+    <li><a href="#cast">Análise CAST (5 etapas)</a></li>
+    <li><a href="#dashboard">Dashboard</a></li>
+    <li><a href="#salvar">Salvar e exportar</a></li>
+    <li><a href="#corrigir">Corrigir e apagar</a></li>
+  </ul>
+</nav>
+
+<main>
+<section id="inicio">
+  <h2>Primeiros passos</h2>
+  <h3>Botões do topo</h3>
+  <ul>
+    <li><b class="btn">📚 Carregar Exemplo</b> abre análises prontas: três de STPA e três de CAST. Ao escolher uma e confirmar, ela substitui os dados atuais daquele tipo.</li>
+    <li><b class="btn">❓ Ajuda</b> explica o modelo STAMP, o STPA, o CAST e as referências.</li>
+    <li><b class="btn">🗑️ Limpar Tudo</b> apaga as análises STPA <strong>e</strong> CAST. Não há como desfazer.</li>
+  </ul>
+  <h3>Abas</h3>
+  <ul>
+    <li><b class="btn">📋 STPA</b> serve para prevenir acidentes, analisando um sistema durante o projeto.</li>
+    <li><b class="btn">🔍 CAST</b> serve para investigar um acidente que já aconteceu.</li>
+    <li><b class="btn">📊 Dashboard</b> resume as duas análises.</li>
+  </ul>
+  <p>Em telas pequenas, as abas mostram apenas os ícones. A barra no alto de cada análise indica o avanço nas etapas. Campos com * são os principais: preencha todos.</p>
+  <div class="nota">Para aprender rápido, carregue um exemplo antes de criar sua análise. Se você já tiver dados, exporte-os antes, pois o exemplo os substitui.</div>
+</section>
+
+<section id="stpa">
+  <h2>Análise STPA</h2>
+  <p>Siga a ordem abaixo: cada etapa usa itens cadastrados nas anteriores.</p>
+
+  <h3>1. Definição do Sistema</h3>
+  <ol>
+    <li>Preencha <em>Nome do Sistema</em>, <em>Objetivo Principal</em> e <em>Limites do Sistema</em> (o que está dentro e fora da análise).</li>
+    <li>Clique em <b class="btn">💾 Salvar Informações do Sistema</b>.</li>
+  </ol>
+
+  <h3>2. Perigos do Sistema</h3>
+  <ol>
+    <li>Descreva o perigo, por exemplo “Colisão com obstáculo em alta velocidade”.</li>
+    <li>Escolha a severidade, de 1 (Desprezível) a 5 (Catastrófica).</li>
+    <li>Clique em <b class="btn">➕ Adicionar Perigo</b>.</li>
+  </ol>
+
+  <h3>3. Modelo de Controle</h3>
+  <ol>
+    <li>Em <em>Controladores</em>, informe o nome, o tipo (humano, software, hardware, organizacional ou regulador) e as responsabilidades. Clique em <b class="btn">➕ Adicionar Controlador</b>.</li>
+    <li>Em <em>Ações de Controle</em>, escolha o controlador, informe o processo controlado e a ação (ex.: “Aplicar freios”). Clique em <b class="btn">➕ Adicionar Ação de Controle</b>.</li>
+    <li>Confira o diagrama do modelo de controle, logo abaixo.</li>
+  </ol>
+
+  <h3>4. Ações de Controle Inseguras (UCAs)</h3>
+  <ol>
+    <li>Escolha uma ação de controle.</li>
+    <li>Marque o tipo: ① não fornecer a ação necessária, ② fornecer ação incorreta, ③ momento errado ou ④ tempo inadequado (duração).</li>
+    <li>Informe o contexto (ex.: “Durante chuva forte”), o perigo associado e a descrição do cenário.</li>
+    <li>Clique em <b class="btn">➕ Adicionar UCA</b>.</li>
+  </ol>
+
+  <h3>5. Fatores Causais</h3>
+  <ol>
+    <li>Escolha a UCA relacionada e a categoria (ex.: Comunicação Deficiente ou Fator Humano).</li>
+    <li>Descreva por que a UCA poderia ocorrer e clique em <b class="btn">➕ Adicionar Fator Causal</b>.</li>
+  </ol>
+
+  <h3>6. Requisitos de Segurança</h3>
+  <ol>
+    <li>Escolha o fator causal e o tipo de requisito (design, operacional, treinamento, procedimento ou monitoramento).</li>
+    <li>Escreva o que deve ser feito para mitigar o fator e clique em <b class="btn">➕ Adicionar Requisito</b>.</li>
+  </ol>
+</section>
+
+<section id="cast">
+  <h2>Análise CAST</h2>
+
+  <h3>1. Descrição do Acidente</h3>
+  <ol>
+    <li>Preencha título, data, local, consequências, descrição detalhada e perigos materializados.</li>
+    <li>Clique em <b class="btn">💾 Salvar Informações do Acidente</b>.</li>
+  </ol>
+
+  <h3>2. Responsabilidades de Segurança</h3>
+  <p>Informe o ator, o nível (operacional, gerencial, regulador ou executivo) e a responsabilidade que ele tinha. Clique em <b class="btn">➕ Adicionar Responsabilidade</b>.</p>
+
+  <h3>3. Modelo de Controle do Acidente</h3>
+  <ol>
+    <li>Cadastre os controladores envolvidos com <b class="btn">➕ Adicionar Controlador</b>.</li>
+    <li>Para cada ação, escolha o controlador e o tipo de falha, descreva a ação (ou a falta dela), indique se contribuiu para o acidente e registre a evidência.</li>
+    <li>Clique em <b class="btn">➕ Adicionar Ação</b>.</li>
+  </ol>
+
+  <h3>4. Análise de Adequação dos Controles</h3>
+  <p>Escolha o controlador e o aspecto analisado (ex.: Feedback Inadequado ou Cultura de Segurança), explique como isso contribuiu e clique em <b class="btn">➕ Adicionar Análise</b>.</p>
+
+  <h3>5. Recomendações</h3>
+  <p>Informe a área de melhoria, a prioridade (alta, média ou baixa) e a recomendação. Clique em <b class="btn">➕ Adicionar Recomendação</b>.</p>
+</section>
+
+<section id="dashboard">
+  <h2>Dashboard</h2>
+  <p>Mostra o total de elementos de cada análise, as UCAs identificadas, os perigos críticos (severidade 4 ou 5), as recomendações urgentes (prioridade alta) e os requisitos de segurança, além de um resumo de STPA e CAST.</p>
+</section>
+
+<section id="salvar">
+  <h2>Salvar e exportar</h2>
+  <p>Os itens adicionados são salvos automaticamente neste navegador. Depois de digitar ou alterar os dados do sistema ou do acidente, clique em salvar.</p>
+  <p>No rodapé de cada análise:</p>
+  <ul>
+    <li><b class="btn">💾 Salvar</b> grava a análise no navegador.</li>
+    <li><b class="btn">📥 Exportar JSON</b> baixa os dados brutos. O aplicativo ainda não importa esse arquivo de volta.</li>
+    <li><b class="btn">📄 Exportar Relatório HTML</b> baixa um relatório para abrir no navegador.</li>
+    <li><b class="btn">📕 PDF</b>, <b class="btn">📝 DOCX</b> e <b class="btn">📊 Excel</b> baixam o relatório nesses formatos.</li>
+  </ul>
+  <div class="nota">Os dados ficam apenas no navegador em que foram digitados. Limpar os dados de navegação apaga as análises, então exporte um relatório ao terminar.</div>
+</section>
+
+<section id="corrigir">
+  <h2>Corrigir e apagar</h2>
+  <ul>
+    <li>Para corrigir um item de uma lista, remova-o e adicione-o novamente.</li>
+    <li>Ao remover um item, os que dependem dele não são removidos junto. Revise, por exemplo, as UCAs depois de apagar um perigo ou uma ação de controle.</li>
+    <li>Para corrigir os dados do sistema ou do acidente, edite os campos e salve de novo.</li>
+  </ul>
+  <a class="voltar" href="index.html">Abrir o aplicativo</a>
+</section>
+</main>
+</body>
+</html>
